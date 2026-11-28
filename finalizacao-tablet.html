@@ -373,47 +373,27 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
 
   <!-- Tabs -->
   <div class="chk-tabs">
-    <button class="chk-tab active" onclick="switchChkTab('prod',this)">Produção</button>
-    <button class="chk-tab" onclick="switchChkTab('rep',this)">Reposição</button>
-    <button class="chk-tab" onclick="switchChkTab('abertura',this)">Abertura Praça</button>
+    <button class="chk-tab active" onclick="switchChkTab('abertura',this)">Abertura Praça</button>
+    <button class="chk-tab" onclick="switchChkTab('fechamento',this)" style="display:flex;align-items:center;gap:6px;">Fechamento Praça <span style="font-size:9px;background:rgba(243,198,94,.18);border:1px solid rgba(243,198,94,.3);border-radius:8px;padding:2px 6px;color:#F3C65E;white-space:nowrap;">EM BREVE</span></button>
   </div>
 
-  <!-- Botão adicionar item manual -->
-  <button id="chk-add-btn" class="chk-add-btn" onclick="showChkAdd()">+ Adicionar item</button>
-  <div id="chk-add-row" style="display:none;margin-top:10px;">
-    <div style="display:flex;gap:10px;align-items:center;">
-      <input id="chk-add-input" type="text" placeholder="Nome do item..." class="chk-add-input" onkeydown="if(event.key==='Enter')saveChkAdd()">
-      <button class="chk-add-confirm" onclick="saveChkAdd()">OK</button>
-      <button class="chk-add-cancel" onclick="cancelChkAdd()">✕</button>
-    </div>
-  </div>
-
-  <!-- Progresso Produção -->
-  <div id="chk-prog-area-prod" class="chk-progress-area" style="margin-top:16px;">
-    <div class="chk-prog-row">
-      <span class="chk-prog-cat">Sanduíches</span>
-      <div class="chk-prog-track"><div class="chk-prog-fill" id="chk-fill-sand" style="width:0%"></div></div>
-      <span class="chk-prog-lbl" id="chk-cnt-sand">0 / 0</span>
-    </div>
-    <div class="chk-prog-row">
-      <span class="chk-prog-cat">Outros</span>
-      <div class="chk-prog-track"><div class="chk-prog-fill" id="chk-fill-out" style="width:0%"></div></div>
-      <span class="chk-prog-lbl" id="chk-cnt-out">0 / 0</span>
-    </div>
-  </div>
-  <!-- Progresso Reposição -->
-  <div id="chk-prog-area-rep" class="chk-progress" style="display:none;margin-top:16px;">
-    <div class="chk-prog-track"><div class="chk-prog-fill" id="chk-fill-rep" style="width:0%"></div></div>
-    <span class="chk-prog-lbl" id="chk-cnt-rep">0 / 0</span>
-  </div>
   <!-- Progresso Abertura Praça -->
-  <div id="chk-prog-area-abertura" class="chk-progress" style="display:none;margin-top:16px;">
+  <div id="chk-prog-area-abertura" class="chk-progress" style="margin-top:16px;">
     <div class="chk-prog-track"><div class="chk-prog-fill" id="apf-fill" style="width:0%"></div></div>
     <span class="chk-prog-lbl" id="apf-cnt">0 / 0</span>
   </div>
 
-  <!-- PRODUÇÃO -->
-  <div id="chk-pane-prod">
+  <!-- FECHAMENTO PRAÇA (standby) -->
+  <div id="chk-pane-fechamento" style="display:none;">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;gap:16px;">
+      <div style="font-size:36px;opacity:.3;">🏁</div>
+      <div style="font-family:'Ohno',Georgia,serif;font-size:1.1rem;color:var(--color-cream);">Fechamento da Praça</div>
+      <div style="font-family:'Heading',Arial,sans-serif;font-size:13px;color:rgba(255,243,216,.4);line-height:1.6;max-width:280px;">Em breve disponível.<br>O checklist de fechamento da praça será adicionado quando as informações estiverem prontas.</div>
+    </div>
+  </div>
+
+  <!-- PRODUÇÃO (removido da UI — código mantido internamente) -->
+  <div id="chk-pane-prod" style="display:none!important;">
     <div id="prod-filter-pill" style="display:none;text-align:right;margin-bottom:10px;"><button onclick="clearFilter('prod')" style="background:none;border:none;color:var(--color-pink);font-family:'Heading',Arial,sans-serif;font-size:12px;font-weight:700;cursor:pointer;">✕ Ver todos</button></div>
     <div class="chk-sec-hdr" style="margin-top:0;">Sanduíches — Refrigerador 4</div>
     <div class="chk is-sand" id="chk-p1" onclick="toggleChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Sanduíche Frango</span></div>
@@ -446,8 +426,8 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
     <div id="chk-prod-custom"></div>
   </div>
 
-  <!-- REPOSIÇÃO -->
-  <div id="chk-pane-rep" style="display:none">
+  <!-- REPOSIÇÃO (removido da UI) -->
+  <div id="chk-pane-rep" style="display:none!important;">
     <button class="ct-submit-btn" id="rep-submit-btn" onclick="submitReposicao()" style="margin-top:0;margin-bottom:16px;">Enviar Reposição</button>
     <div id="rep-filter-pill" style="display:none;text-align:right;margin-bottom:10px;"><button onclick="clearFilter('rep')" style="background:none;border:none;color:var(--color-pink);font-family:'Heading',Arial,sans-serif;font-size:12px;font-weight:700;cursor:pointer;">✕ Ver todos</button></div>
     <div class="chk-sec-hdr" style="margin-top:0;">Refrigerador 4</div>
@@ -498,16 +478,16 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
   <div id="chk-pane-abertura" style="display:none;">
     <!-- Header -->
     <div class="apf-header">
-      <div style="font-family:'Heading',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-pink);margin-bottom:14px;">Concluir até 30 min antes da abertura</div>
+      <div style="font-family:'Heading',Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F3C65E;margin-bottom:14px;border:1px solid rgba(243,198,94,.25);border-radius:10px;padding:7px 12px;background:rgba(243,198,94,.07);">⚠ Concluir até 30 min antes da abertura</div>
       <div class="apf-row">
         <span class="apf-lbl">Responsável</span>
         <input class="apf-inp" id="apf-resp" type="text" placeholder="Nome do responsável" autocomplete="off" oninput="apfRespInput(this)">
       </div>
       <div class="apf-row">
         <span class="apf-lbl">Data</span>
-        <span class="apf-val" id="apf-data">—</span>
+        <span style="font-family:system-ui,-apple-system,sans-serif;font-size:14px;color:var(--color-cream);font-weight:500;" id="apf-data">—</span>
         <span class="apf-lbl" style="margin-left:20px;">Início</span>
-        <span class="apf-val" id="apf-inicio" style="color:var(--color-pink);">—</span>
+        <span style="font-family:system-ui,-apple-system,sans-serif;font-size:14px;font-weight:600;color:var(--color-pink);" id="apf-inicio">—</span>
       </div>
     </div>
 
@@ -770,14 +750,12 @@ function switchChkTab(tab,btn){
   _chkActiveTab=tab;
   document.querySelectorAll('.chk-tab').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  document.getElementById('chk-pane-prod').style.display=tab==='prod'?'':'none';
-  document.getElementById('chk-pane-rep').style.display=tab==='rep'?'':'none';
-  document.getElementById('chk-pane-abertura').style.display=tab==='abertura'?'':'none';
-  document.getElementById('chk-prog-area-prod').style.display=tab==='prod'?'':'none';
-  document.getElementById('chk-prog-area-rep').style.display=tab==='rep'?'':'none';
-  document.getElementById('chk-prog-area-abertura').style.display=tab==='abertura'?'':'none';
-  const addBtn=document.getElementById('chk-add-btn');
-  if(addBtn) addBtn.style.display=tab==='abertura'?'none':'';
+  const pFech=document.getElementById('chk-pane-fechamento');
+  const pAber=document.getElementById('chk-pane-abertura');
+  const pgAber=document.getElementById('chk-prog-area-abertura');
+  if(pFech) pFech.style.display=tab==='fechamento'?'':'none';
+  if(pAber) pAber.style.display=tab==='abertura'?'':'none';
+  if(pgAber) pgAber.style.display=tab==='abertura'?'':'none';
   updateChkProgress();
 }
 function _chkCustomLoad(){
@@ -1394,16 +1372,6 @@ function initChk(){
   document.querySelectorAll('#f-checklist .chk[id]').forEach(el=>{
     if(data[el.id]) el.classList.add('done'); else el.classList.remove('done');
   });
-  const custom=_chkCustomLoad();
-  document.getElementById('chk-prod-custom').innerHTML='';
-  document.getElementById('chk-rep-custom').innerHTML='';
-  (custom.prod||[]).forEach(c=>_renderCustomItem(c.id,c.lbl,'prod'));
-  (custom.rep||[]).forEach(c=>_renderCustomItem(c.id,c.lbl,'rep'));
-  _ensureChkQtys();
-  _ensureRepQtys();
-  _arrangeByOperator();
-  _applyChkFilter('prod');
-  _applyChkFilter('rep');
   updateChkProgress();
   initAberturaFim();
 }
@@ -1509,6 +1477,12 @@ async function upsertAberturaFim(concluindo){
     if(el.classList.contains('done')) itens[el.id]=1;
   });
   const fotoPaths=_apfFotoPathLoad();
+  const fotosPayload={...fotoPaths,_meta:{
+    pendencias:d.pendencias||'',
+    conferido:d.conferido||'',
+    inicio:d.inicio||'',
+    liberada:d.liberada||''
+  }};
   const all=document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]:not(#apf-pronta)');
   const done=Array.from(all).filter(el=>el.classList.contains('done')).length;
   const progresso=all.length?Math.round(done/all.length*100):0;
@@ -1516,7 +1490,7 @@ async function upsertAberturaFim(concluindo){
     user_id:uid,data:dateStr,tab:'fin_aber',
     responsavel:d.resp||'—',
     itens_concluidos:itens,
-    fotos:fotoPaths,
+    fotos:fotosPayload,
     progresso,
     concluido_at:concluindo?now.toISOString():(d.concluido_at||null)
   };

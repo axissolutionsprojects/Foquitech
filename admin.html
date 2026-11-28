@@ -513,35 +513,63 @@ tr:hover td{background:rgba(255,255,255,.03);}
 <div class="tab-content active" id="tab-relatorios">
   <div class="page-header"><h1 class="page-title">Relatórios</h1><p class="page-sub">Checklist de atendimento e logs de auditoria</p></div>
 
-  <!-- ─── CHECKLIST DE ATENDIMENTO (primeiro, aberto por padrão) ─── -->
+  <!-- ─── 1. CHECKLIST DE ABERTURA ─── -->
   <div class="chart-card" style="margin-bottom:20px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-      <div>
-        <div style="font-family:'Ohno',Georgia,serif;font-size:1.05rem;color:var(--cream);">Checklist de Atendimento</div>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Abertura e fechamento diário da loja</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" onclick="loadAtendRel('aber')" id="btn-atrel-aber" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--verde);background:rgba(126,207,178,.12);color:var(--verde);font-family:'Ohno',Georgia,serif;font-size:12px;cursor:pointer;">Abertura</button>
-        <button type="button" onclick="loadAtendRel('fech')" id="btn-atrel-fech" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:12px;cursor:pointer;">Fechamento</button>
-        <button type="button" onclick="loadAtendRel('fin_aber')" id="btn-atrel-fin_aber" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:12px;cursor:pointer;">Abertura Praça Fin.</button>
-      </div>
+    <div style="margin-bottom:16px;">
+      <div style="font-family:'Ohno',Georgia,serif;font-size:1.05rem;color:var(--cream);">Checklist de Abertura</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Abertura diária da loja</div>
     </div>
-
-    <div id="atend-rel-list" style="display:flex;flex-direction:column;gap:10px;">
-      <div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando registros...</div>
+    <div id="rel-list-aber" style="display:flex;flex-direction:column;gap:10px;"><div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando registros...</div></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button type="button" id="rel-mais-aber" onclick="relVerMais('aber')" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--cream);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver mais</button>
+      <button type="button" id="rel-menos-aber" onclick="relVerMenos('aber')" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver menos</button>
     </div>
-
-    <div style="display:flex;gap:10px;margin-top:14px;" id="atend-rel-pag" style="display:none;">
-      <button type="button" id="btn-atrel-mais" onclick="atRelVerMais()" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--cream);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver mais</button>
-      <button type="button" id="btn-atrel-menos" onclick="atRelVerMenos()" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver menos</button>
-    </div>
-
-    <div id="atend-rel-detail" style="display:none;margin-top:20px;background:var(--card-inset);border:1px solid var(--border);border-radius:16px;padding:24px;">
+    <div id="rel-detail-aber" style="display:none;margin-top:20px;background:var(--card-inset);border:1px solid var(--border);border-radius:16px;padding:24px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-        <div id="atend-det-title" style="font-family:'Ohno',Georgia,serif;font-size:1rem;color:var(--cream);"></div>
-        <button type="button" onclick="closeAtendDet()" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;">✕</button>
+        <div id="rel-det-title-aber" style="font-family:'Ohno',Georgia,serif;font-size:1rem;color:var(--cream);"></div>
+        <button type="button" onclick="closeRelDet('aber')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;">✕</button>
       </div>
-      <div id="atend-det-body"></div>
+      <div id="rel-det-body-aber"></div>
+    </div>
+  </div>
+
+  <!-- ─── 2. CHECKLIST DE FECHAMENTO ─── -->
+  <div class="chart-card" style="margin-bottom:20px;">
+    <div style="margin-bottom:16px;">
+      <div style="font-family:'Ohno',Georgia,serif;font-size:1.05rem;color:var(--cream);">Checklist de Fechamento</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Fechamento diário da loja</div>
+    </div>
+    <div id="rel-list-fech" style="display:flex;flex-direction:column;gap:10px;"><div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando registros...</div></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button type="button" id="rel-mais-fech" onclick="relVerMais('fech')" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--cream);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver mais</button>
+      <button type="button" id="rel-menos-fech" onclick="relVerMenos('fech')" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver menos</button>
+    </div>
+    <div id="rel-detail-fech" style="display:none;margin-top:20px;background:var(--card-inset);border:1px solid var(--border);border-radius:16px;padding:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div id="rel-det-title-fech" style="font-family:'Ohno',Georgia,serif;font-size:1rem;color:var(--cream);"></div>
+        <button type="button" onclick="closeRelDet('fech')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;">✕</button>
+      </div>
+      <div id="rel-det-body-fech"></div>
+    </div>
+  </div>
+
+  <!-- ─── 3. CHECKLIST DE FINALIZAÇÃO ─── -->
+  <div class="chart-card" style="margin-bottom:20px;">
+    <div style="margin-bottom:16px;">
+      <div style="font-family:'Ohno',Georgia,serif;font-size:1.05rem;color:var(--cream);">Checklist de Finalização</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Abertura da praça de finalização</div>
+    </div>
+    <div id="rel-list-fin_aber" style="display:flex;flex-direction:column;gap:10px;"><div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando registros...</div></div>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button type="button" id="rel-mais-fin_aber" onclick="relVerMais('fin_aber')" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--cream);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver mais</button>
+      <button type="button" id="rel-menos-fin_aber" onclick="relVerMenos('fin_aber')" style="display:none;background:none;border:1.5px solid var(--border);border-radius:10px;padding:7px 16px;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:13px;cursor:pointer;">Ver menos</button>
+    </div>
+    <div id="rel-detail-fin_aber" style="display:none;margin-top:20px;background:var(--card-inset);border:1px solid var(--border);border-radius:16px;padding:24px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div id="rel-det-title-fin_aber" style="font-family:'Ohno',Georgia,serif;font-size:1rem;color:var(--cream);"></div>
+        <button type="button" onclick="closeRelDet('fin_aber')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;">✕</button>
+      </div>
+      <div id="rel-det-body-fin_aber"></div>
     </div>
   </div>
 
@@ -855,7 +883,10 @@ if ('Notification' in window && Notification.permission === 'default') Notificat
 sb.channel('foqui-checklist-realtime')
   .on('postgres_changes', { event: '*', schema: 'public', table: 'atendimento_sessoes' }, payload => {
     // Atualiza lista se aba relatorios estiver ativa
-    if (document.getElementById('tab-relatorios')?.classList.contains('active')) loadAtendRel();
+    if (document.getElementById('tab-relatorios')?.classList.contains('active')) {
+      const updTab = (payload.new || payload.old || {}).tab;
+      if (updTab && _relSt[updTab]) loadRelTab(updTab); else _loadAllRelTabs();
+    }
     // Notifica apenas quando operador conclui (concluido_at aparece pela primeira vez)
     const novo = payload.new || {};
     const velho = payload.old || {};
@@ -910,9 +941,9 @@ window.showTab = function(tabId) {
   sidebar.classList.remove('open');
   overlay.classList.remove('open');
   if(tabId === 'relatorios') {
-    loadRelatorios(); loadAtendRel();
+    loadRelatorios(); _loadAllRelTabs();
     if(_atRelTimer) clearInterval(_atRelTimer);
-    _atRelTimer = setInterval(() => { if(document.getElementById('tab-relatorios')?.classList.contains('active')) loadAtendRel(); }, 30000);
+    _atRelTimer = setInterval(() => { if(document.getElementById('tab-relatorios')?.classList.contains('active')) _loadAllRelTabs(); }, 30000);
   } else {
     if(_atRelTimer){ clearInterval(_atRelTimer); _atRelTimer = null; }
   }
@@ -2036,31 +2067,33 @@ renderFilteredData('vendas', 'semana');
 </script>
 <script>if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
 /* ── Atendimento Reports ──────────────────────────────── */
-let _atRelTab = 'aber';
-let _atRelPage = 4;
-let _atRelAll = [];
+/* ── Relatórios — estado por tab ── */
+const _relSt = { aber:{all:[],page:4}, fech:{all:[],page:4}, fin_aber:{all:[],page:4} };
 let _atRelTimer = null;
 
-function _renderAtRelList() {
-  const list = document.getElementById('atend-rel-list');
+function _renderRelList(tab) {
+  const list = document.getElementById('rel-list-'+tab);
   if (!list) return;
-  const entries = _atRelAll;
+  const st = _relSt[tab];
+  const entries = st.all;
   if (!entries.length) {
     list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">Nenhum registro encontrado.</div>';
-    document.getElementById('btn-atrel-mais').style.display = 'none';
-    document.getElementById('btn-atrel-menos').style.display = 'none';
+    const mais = document.getElementById('rel-mais-'+tab); if(mais) mais.style.display='none';
+    const menos = document.getElementById('rel-menos-'+tab); if(menos) menos.style.display='none';
     return;
   }
-  const visible = entries.slice(0, _atRelPage);
+  const visible = entries.slice(0, st.page);
   const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  const totalItens = _atRelTab === 'fin_aber' ? 56 : 55;
+  const totalItens = tab === 'fin_aber' ? 56 : 55;
   list.innerHTML = visible.map(([date, rows]) => {
     const [y,m,d2] = date.split('-');
     const label = `${d2}/${m}/${y}`;
     const dw = dias[new Date(date+'T12:00:00').getDay()];
     const r = rows[0];
-    const nItens = Object.keys(r.itens_concluidos||{}).length;
-    const nFotos = Object.keys(r.fotos||{}).length;
+    const itens = r.itens_concluidos||{};
+    const fotos = r.fotos||{};
+    const nItens = Object.keys(itens).filter(k=>!k.startsWith('_')).length;
+    const nFotos = Object.keys(fotos).filter(k=>!k.startsWith('_')).length;
     const pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100));
     const concluido = !!r.concluido_at;
     const hora = r.concluido_at ? new Date(r.concluido_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : null;
@@ -2068,7 +2101,7 @@ function _renderAtRelList() {
       ? `<div style="text-align:right;"><div style="width:32px;height:32px;border-radius:50%;background:rgba(126,207,178,.15);border:1.5px solid var(--verde);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:16px;margin-left:auto;">✓</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">${hora}</div></div>`
       : `<div style="text-align:right;"><div style="font-size:11px;font-weight:700;color:#F3C65E;background:rgba(243,198,94,.1);border:1.5px solid rgba(243,198,94,.35);border-radius:20px;padding:4px 10px;white-space:nowrap;">${pct}% ↻</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">em andamento</div></div>`;
     const barColor = concluido ? 'var(--verde)' : '#F3C65E';
-    return `<div class="chart-card" style="cursor:pointer;padding:16px 20px;" onclick="showAtendDet('${date}')">
+    return `<div class="chart-card" style="cursor:pointer;padding:16px 20px;" onclick="showRelDet('${date}','${tab}')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <div>
           <div style="font-family:'Ohno',Georgia,serif;font-size:0.95rem;color:var(--cream);">${dw}, ${label}</div>
@@ -2081,34 +2114,23 @@ function _renderAtRelList() {
       </div>
     </div>`;
   }).join('');
-  const btnMais = document.getElementById('btn-atrel-mais');
-  const btnMenos = document.getElementById('btn-atrel-menos');
-  if (btnMais) btnMais.style.display = entries.length > _atRelPage ? 'inline-block' : 'none';
-  if (btnMenos) btnMenos.style.display = _atRelPage > 4 ? 'inline-block' : 'none';
+  const mais = document.getElementById('rel-mais-'+tab);
+  const menos = document.getElementById('rel-menos-'+tab);
+  if (mais) mais.style.display = entries.length > st.page ? 'inline-block' : 'none';
+  if (menos) menos.style.display = st.page > 4 ? 'inline-block' : 'none';
 }
 
-function atRelVerMais() { _atRelPage += 4; _renderAtRelList(); }
-function atRelVerMenos() { _atRelPage = 4; _renderAtRelList(); }
+function relVerMais(tab) { _relSt[tab].page += 4; _renderRelList(tab); }
+function relVerMenos(tab) { _relSt[tab].page = 4; _renderRelList(tab); }
 
-async function loadAtendRel(tab) {
-  _atRelTab = tab || _atRelTab;
-  if (tab) { _atRelPage = 4; _atRelAll = []; }
-  ['aber','fech','fin_aber'].forEach(t => {
-    const b = document.getElementById('btn-atrel-'+t);
-    if (!b) return;
-    const active = t === _atRelTab;
-    b.style.borderColor = active ? 'var(--verde)' : 'var(--muted)';
-    b.style.background = active ? 'rgba(126,207,178,.12)' : 'transparent';
-    b.style.color = active ? 'var(--verde)' : 'var(--muted)';
-  });
-  const list = document.getElementById('atend-rel-list');
-  if (!list) return;
+async function loadRelTab(tab) {
+  const list = document.getElementById('rel-list-'+tab);
+  if (!list || !window._sb) return;
   list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando...</div>';
-  closeAtendDet();
-  if (!window._sb) return;
+  closeRelDet(tab);
   const { data, error } = await window._sb.from('atendimento_sessoes')
     .select('id,data,tab,responsavel,concluido_at,itens_concluidos,fotos,progresso')
-    .eq('tab', _atRelTab)
+    .eq('tab', tab)
     .order('data', { ascending: false })
     .order('concluido_at', { ascending: false, nullsFirst: false })
     .limit(120);
@@ -2122,9 +2144,16 @@ async function loadAtendRel(tab) {
     if (!byDate[d]) byDate[d] = [];
     byDate[d].push(r);
   });
-  _atRelAll = Object.entries(byDate);
-  _renderAtRelList();
+  _relSt[tab].all = Object.entries(byDate);
+  _renderRelList(tab);
 }
+
+function _loadAllRelTabs() {
+  ['aber','fech','fin_aber'].forEach(t => loadRelTab(t));
+}
+
+/* compatibilidade com código antigo */
+function loadAtendRel(tab) { if(tab) loadRelTab(tab); else _loadAllRelTabs(); }
 
 const _ITEM_NOMES = {
   'aber-7b':'Lixeiras do atendimento vazias','aber-20':'Ar condicionado do salão desligado',
@@ -2150,32 +2179,44 @@ const _ITEM_NOMES = {
   'apf-foto-5':'Reposição de Embalagens — Foto'
 };
 
-async function showAtendDet(date) {
-  const det = document.getElementById('atend-rel-detail');
-  const title = document.getElementById('atend-det-title');
-  const body = document.getElementById('atend-det-body');
+async function showRelDet(date, tab) {
+  const det = document.getElementById('rel-detail-'+tab);
+  const title = document.getElementById('rel-det-title-'+tab);
+  const body = document.getElementById('rel-det-body-'+tab);
   if (!det||!title||!body) return;
-  const tabLabel = _atRelTab==='aber'?'Abertura':_atRelTab==='fech'?'Fechamento':'Abertura Praça Fin.';
-  title.textContent = 'Detalhes — ' + date.split('-').reverse().join('/') + ' · ' + tabLabel;
+  const _tabLabels = {aber:'Abertura',fech:'Fechamento',fin_aber:'Finalização'};
+  title.textContent = 'Detalhes — ' + date.split('-').reverse().join('/') + ' · ' + (_tabLabels[tab]||tab);
   body.innerHTML = '<div style="color:var(--muted);font-size:13px;">Carregando...</div>';
   det.style.display = 'block';
   setTimeout(() => det.scrollIntoView({behavior:'smooth', block:'start'}), 50);
   if (!window._sb) return;
   const [{ data: sessoes }, { data: fotosDB }] = await Promise.all([
-    window._sb.from('atendimento_sessoes').select('*').eq('tab',_atRelTab).eq('data',date),
-    window._sb.from('atendimento_fotos').select('item_id,foto_url,updated_at').eq('tab',_atRelTab).eq('data',date).order('updated_at')
+    window._sb.from('atendimento_sessoes').select('*').eq('tab',tab).eq('data',date),
+    window._sb.from('atendimento_fotos').select('item_id,foto_url,updated_at').eq('tab',tab).eq('data',date).order('updated_at')
   ]);
   if (!sessoes||!sessoes.length) { body.innerHTML='<div style="color:var(--muted)">Sem dados.</div>'; return; }
   const r = sessoes[0];
   const hora = r.concluido_at ? new Date(r.concluido_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : null;
-  const totalItens = _atRelTab==='fin_aber' ? 56 : 55;
-  const nItens = Object.keys(r.itens_concluidos||{}).length;
+  const totalItens = tab==='fin_aber' ? 56 : 55;
+  const itens = r.itens_concluidos||{};
+  const fotos = r.fotos||{};
+  const nItens = Object.keys(itens).filter(k=>!k.startsWith('_')).length;
   const pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100));
   const statusHtml = r.concluido_at
     ? `<span style="background:rgba(126,207,178,.15);border:1.5px solid var(--verde);border-radius:20px;padding:4px 12px;color:var(--verde);font-size:12px;font-weight:700;">✓ Concluído às ${hora}</span>`
     : `<span style="background:rgba(243,198,94,.1);border:1.5px solid rgba(243,198,94,.35);border-radius:20px;padding:4px 12px;color:#F3C65E;font-size:12px;font-weight:700;">↻ Em andamento — ${pct}%</span>`;
-
   const fotosArr = fotosDB || [];
+  const meta = fotos._meta || {};
+
+  // Bloco extra para fin_aber
+  const finAberExtra = tab==='fin_aber' ? `
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+      ${meta.inicio ? `<div><span style="font-size:11px;color:var(--muted);">INÍCIO</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(meta.inicio)}</div></div>` : ''}
+      ${meta.liberada ? `<div><span style="font-size:11px;color:var(--muted);">LIBERADA ÀS</span><div style="font-family:'Ohno',Georgia,serif;color:var(--verde);margin-top:2px;">${esc(meta.liberada)}</div></div>` : ''}
+      ${meta.conferido ? `<div><span style="font-size:11px;color:var(--muted);">CONFERIDO POR</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(meta.conferido)}</div></div>` : ''}
+    </div>
+    ${meta.pendencias ? `<div style="background:rgba(243,198,94,.07);border:1px solid rgba(243,198,94,.2);border-radius:12px;padding:12px 16px;margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">Pendências</div><div style="font-size:13px;color:var(--cream);white-space:pre-wrap;">${esc(meta.pendencias)}</div></div>` : ''}
+  ` : '';
 
   body.innerHTML = `
     <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
@@ -2186,7 +2227,8 @@ async function showAtendDet(date) {
     <div style="height:6px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;margin-bottom:16px;">
       <div style="height:100%;width:${pct}%;background:${r.concluido_at?'var(--verde)':'#F3C65E'};border-radius:6px;"></div>
     </div>
-    ${fotosArr.length ? `<div id="fotos-det-wrap"><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;">Fotos registradas (${fotosArr.length})</div><div id="fotos-det-grid" style="display:flex;flex-wrap:wrap;gap:8px;"><div style="color:var(--muted);font-size:12px;">Carregando fotos...</div></div></div>` : ''}
+    ${finAberExtra}
+    ${fotosArr.length ? `<div><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;">Fotos registradas (${fotosArr.length})</div><div id="fotos-det-grid-${tab}" style="display:flex;flex-wrap:wrap;gap:8px;"><div style="color:var(--muted);font-size:12px;">Carregando fotos...</div></div></div>` : ''}
   `;
 
   if (fotosArr.length) {
@@ -2194,7 +2236,7 @@ async function showAtendDet(date) {
     const { data: signed } = await window._sb.storage.from('atendimento').createSignedUrls(paths, 3600);
     const urlMap = {};
     (signed||[]).forEach(s => { if (s.signedUrl) urlMap[s.path] = s.signedUrl; });
-    const grid = document.getElementById('fotos-det-grid');
+    const grid = document.getElementById('fotos-det-grid-'+tab);
     if (grid) {
       grid.innerHTML = fotosArr.map(f => {
         const path = _storagePath(f.foto_url);
@@ -2210,10 +2252,13 @@ async function showAtendDet(date) {
     }
   }
 }
-function closeAtendDet() {
-  const d = document.getElementById('atend-rel-detail');
+function closeRelDet(tab) {
+  const d = document.getElementById('rel-detail-'+tab);
   if (d) d.style.display = 'none';
 }
+/* compat */
+function showAtendDet(date) { showRelDet(date, 'aber'); }
+function closeAtendDet() { closeRelDet('aber'); }
 
 /* ── Colaboradores ──────────────────────────────────── */
 async function loadColaboradores() {
