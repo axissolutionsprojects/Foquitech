@@ -478,7 +478,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
   </div>
 
   <!-- ABERTURA PRAÇA -->
-  <div id="chk-pane-abertura" style="display:none;">
+  <div id="chk-pane-abertura">
     <!-- Header -->
     <div class="apf-header">
       <div style="font-family:'Heading',Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#F3C65E;margin-bottom:14px;border:1px solid rgba(243,198,94,.25);border-radius:10px;padding:7px 12px;background:rgba(243,198,94,.07);">⚠ Concluir até 30 min antes da abertura</div>
@@ -517,7 +517,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
           <span class="lbl">Foto tirada — GNS no Expositor</span>
           <div class="at-extras" onclick="event.stopPropagation()">
             <div class="at-foto-row">
-              <label class="at-foto-btn" for="apf-finp-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</label>
+              <button type="button" class="at-foto-btn" onclick="apfOpenCamera(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</button>
               <input type="file" accept="image/*" capture="environment" id="apf-finp-1" style="display:none" onchange="saveApfFoto(this,'apf-foto-1','GNS no Expositor')">
               <img class="at-foto-preview" id="fprev-apf-foto-1" src="" alt="" onclick="viewApfFoto('apf-foto-1')">
               <span class="at-foto-status" id="fstatus-apf-foto-1"></span>
@@ -542,7 +542,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
           <span class="lbl">Foto tirada — Praça de Sanduíches</span>
           <div class="at-extras" onclick="event.stopPropagation()">
             <div class="at-foto-row">
-              <label class="at-foto-btn" for="apf-finp-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</label>
+              <button type="button" class="at-foto-btn" onclick="apfOpenCamera(2)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</button>
               <input type="file" accept="image/*" capture="environment" id="apf-finp-2" style="display:none" onchange="saveApfFoto(this,'apf-foto-2','Praca de Sanduiches')">
               <img class="at-foto-preview" id="fprev-apf-foto-2" src="" alt="" onclick="viewApfFoto('apf-foto-2')">
               <span class="at-foto-status" id="fstatus-apf-foto-2"></span>
@@ -570,7 +570,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
           <span class="lbl">Foto tirada — Saladas, Wraps e Sobremesas</span>
           <div class="at-extras" onclick="event.stopPropagation()">
             <div class="at-foto-row">
-              <label class="at-foto-btn" for="apf-finp-3"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</label>
+              <button type="button" class="at-foto-btn" onclick="apfOpenCamera(3)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</button>
               <input type="file" accept="image/*" capture="environment" id="apf-finp-3" style="display:none" onchange="saveApfFoto(this,'apf-foto-3','Saladas Wraps Sobremesas')">
               <img class="at-foto-preview" id="fprev-apf-foto-3" src="" alt="" onclick="viewApfFoto('apf-foto-3')">
               <span class="at-foto-status" id="fstatus-apf-foto-3"></span>
@@ -601,7 +601,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
           <span class="lbl">Foto tirada — Praça de Finalização</span>
           <div class="at-extras" onclick="event.stopPropagation()">
             <div class="at-foto-row">
-              <label class="at-foto-btn" for="apf-finp-4"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</label>
+              <button type="button" class="at-foto-btn" onclick="apfOpenCamera(4)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</button>
               <input type="file" accept="image/*" capture="environment" id="apf-finp-4" style="display:none" onchange="saveApfFoto(this,'apf-foto-4','Praca de Finalizacao')">
               <img class="at-foto-preview" id="fprev-apf-foto-4" src="" alt="" onclick="viewApfFoto('apf-foto-4')">
               <span class="at-foto-status" id="fstatus-apf-foto-4"></span>
@@ -629,7 +629,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
           <span class="lbl">Fotos das embalagens</span>
           <div class="at-extras" onclick="event.stopPropagation()">
             <div class="at-foto-row">
-              <label class="at-foto-btn" for="apf-finp-5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</label>
+              <button type="button" class="at-foto-btn" onclick="apfOpenCamera(5)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Foto</button>
               <input type="file" accept="image/*" capture="environment" id="apf-finp-5" style="display:none" onchange="saveApfFoto(this,'apf-foto-5','Reposicao de Embalagens')">
               <img class="at-foto-preview" id="fprev-apf-foto-5" src="" alt="" onclick="viewApfFoto('apf-foto-5')">
               <span class="at-foto-status" id="fstatus-apf-foto-5"></span>
@@ -1480,10 +1480,37 @@ function apfRespInput(inp){
   _apfDebounceUpsert();
 }
 
+function _apfSectionReq(itemId){
+  if(itemId==='apf-pronta') return 'apf-foto-5';
+  const m=itemId.match(/^apf-(\d+)/);
+  if(!m) return null;
+  const sec=parseInt(m[1]);
+  return sec<=1?null:'apf-foto-'+(sec-1);
+}
+
+function apfOpenCamera(n){
+  if(n>1){
+    const fb=_apfFotoB64Load();
+    if(!fb['apf-foto-'+(n-1)]){
+      _apfToast('Tire a foto da seção '+(n-1)+' antes de continuar.','📷');
+      return;
+    }
+  }
+  document.getElementById('apf-finp-'+n).click();
+}
+
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
   const d=_apfLoad();
   if(!d.resp) return;
+  const req=_apfSectionReq(el.id);
+  if(req){
+    const fb=_apfFotoB64Load();
+    if(!fb[req]){
+      _apfToast('Tire a foto desta seção antes de continuar.','📷');
+      return;
+    }
+  }
   el.classList.toggle('done');
   d[el.id]=el.classList.contains('done');
   _apfSave(d);
@@ -1611,6 +1638,8 @@ function viewApfFoto(iid){
 function apfPracaPronta(el){
   const d=_apfLoad();
   if(!d.resp) return;
+  const fb=_apfFotoB64Load();
+  if(!fb['apf-foto-5']){_apfToast('Tire a foto da seção 5 antes de continuar.','📷');return;}
   el.classList.toggle('done');
   const pronta=el.classList.contains('done');
   d['apf-pronta']=pronta;

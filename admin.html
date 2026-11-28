@@ -885,7 +885,12 @@ sb.channel('foqui-checklist-realtime')
     // Atualiza lista se aba relatorios estiver ativa
     if (document.getElementById('tab-relatorios')?.classList.contains('active')) {
       const updTab = (payload.new || payload.old || {}).tab;
-      if (updTab && _relSt[updTab]) loadRelTab(updTab); else _loadAllRelTabs();
+      if (updTab && _relSt[updTab]) {
+        if (payload.new) _applyRealtimeUpdate(updTab, payload.new);
+        setTimeout(() => loadRelTab(updTab), 2000);
+      } else {
+        _loadAllRelTabs();
+      }
     }
     // Notifica apenas quando operador conclui (concluido_at aparece pela primeira vez)
     const novo = payload.new || {};
@@ -2150,6 +2155,22 @@ async function loadRelTab(tab) {
 
 function _loadAllRelTabs() {
   ['aber','fech','fin_aber'].forEach(t => loadRelTab(t));
+}
+
+function _applyRealtimeUpdate(tab, newRow) {
+  const st = _relSt[tab];
+  if (!st) return;
+  const date = newRow.data || newRow.concluido_at?.slice(0,10);
+  if (!date) return;
+  const idx = st.all.findIndex(([d]) => d === date);
+  if (idx >= 0) {
+    const rows = st.all[idx][1];
+    const ri = rows.findIndex(r => r.user_id === newRow.user_id);
+    if (ri >= 0) rows[ri] = newRow; else rows.unshift(newRow);
+  } else {
+    st.all.unshift([date, [newRow]]);
+  }
+  _renderRelList(tab);
 }
 
 /* compatibilidade com código antigo */

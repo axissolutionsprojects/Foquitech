@@ -1,4 +1,4 @@
-const CACHE = 'foqui-v64';
+const CACHE = 'foqui-v65';
 const STATIC = [
   '/', '/producao', '/finalizacao', '/atendimento', '/login', '/admin',
   '/index.html', '/producao-tablet.html', '/finalizacao-tablet.html',
