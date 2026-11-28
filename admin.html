@@ -520,9 +520,10 @@ tr:hover td{background:rgba(255,255,255,.03);}
         <div style="font-family:'Ohno',Georgia,serif;font-size:1.05rem;color:var(--cream);">Checklist de Atendimento</div>
         <div style="font-size:12px;color:var(--muted);margin-top:2px;">Abertura e fechamento diário da loja</div>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" onclick="loadAtendRel('aber')" id="btn-atrel-aber" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--verde);background:rgba(126,207,178,.12);color:var(--verde);font-family:'Ohno',Georgia,serif;font-size:12px;cursor:pointer;">Abertura</button>
         <button type="button" onclick="loadAtendRel('fech')" id="btn-atrel-fech" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:12px;cursor:pointer;">Fechamento</button>
+        <button type="button" onclick="loadAtendRel('fin_aber')" id="btn-atrel-fin_aber" style="padding:7px 14px;border-radius:10px;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font-family:'Ohno',Georgia,serif;font-size:12px;cursor:pointer;">Abertura Praça Fin.</button>
       </div>
     </div>
 
@@ -838,7 +839,8 @@ function _foquiVoz() {
   } catch(_) {}
 }
 function _foquiNotif(responsavel, tipo) {
-  const title = `Checklist enviado — ${tipo === 'aber' ? 'Abertura' : 'Fechamento'}`;
+  const _tabLabels = {aber:'Abertura',fech:'Fechamento',fin_aber:'Abertura Praça Fin.'};
+  const title = `Checklist enviado — ${_tabLabels[tipo]||tipo}`;
   const body = `${responsavel} concluiu o checklist`;
   _foquiVoz();
   if (Notification.permission === 'granted') {
@@ -2051,7 +2053,7 @@ function _renderAtRelList() {
   }
   const visible = entries.slice(0, _atRelPage);
   const dias = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  const totalItens = _atRelTab === 'fech' ? 55 : 55;
+  const totalItens = _atRelTab === 'fin_aber' ? 56 : 55;
   list.innerHTML = visible.map(([date, rows]) => {
     const [y,m,d2] = date.split('-');
     const label = `${d2}/${m}/${y}`;
@@ -2091,7 +2093,7 @@ function atRelVerMenos() { _atRelPage = 4; _renderAtRelList(); }
 async function loadAtendRel(tab) {
   _atRelTab = tab || _atRelTab;
   if (tab) { _atRelPage = 4; _atRelAll = []; }
-  ['aber','fech'].forEach(t => {
+  ['aber','fech','fin_aber'].forEach(t => {
     const b = document.getElementById('btn-atrel-'+t);
     if (!b) return;
     const active = t === _atRelTab;
@@ -2140,7 +2142,12 @@ const _ITEM_NOMES = {
   'fech-18':'Refrigerador 5 ligado e portas fechadas','fech-18b':'Ralo limpo 3',
   'fech-18c':'Lixeira da cozinha vazia','fech-20b':'Banheiro do salão — organizado',
   'fech-27':'Ar condicionado do salão desligado','fech-27b':'Lixeira do salão vazia',
-  'fech-33b':'Lixeiras do atendimento vazias','fech-42':'Registro geral de gás fechado'
+  'fech-33b':'Lixeiras do atendimento vazias','fech-42':'Registro geral de gás fechado',
+  'apf-foto-1':'GNS no Expositor — Foto',
+  'apf-foto-2':'Praça de Sanduíches — Foto',
+  'apf-foto-3':'Saladas, Wraps e Sobremesas — Foto',
+  'apf-foto-4':'Praça de Finalização — Foto',
+  'apf-foto-5':'Reposição de Embalagens — Foto'
 };
 
 async function showAtendDet(date) {
@@ -2148,7 +2155,7 @@ async function showAtendDet(date) {
   const title = document.getElementById('atend-det-title');
   const body = document.getElementById('atend-det-body');
   if (!det||!title||!body) return;
-  const tabLabel = _atRelTab==='aber'?'Abertura':'Fechamento';
+  const tabLabel = _atRelTab==='aber'?'Abertura':_atRelTab==='fech'?'Fechamento':'Abertura Praça Fin.';
   title.textContent = 'Detalhes — ' + date.split('-').reverse().join('/') + ' · ' + tabLabel;
   body.innerHTML = '<div style="color:var(--muted);font-size:13px;">Carregando...</div>';
   det.style.display = 'block';
@@ -2161,7 +2168,7 @@ async function showAtendDet(date) {
   if (!sessoes||!sessoes.length) { body.innerHTML='<div style="color:var(--muted)">Sem dados.</div>'; return; }
   const r = sessoes[0];
   const hora = r.concluido_at ? new Date(r.concluido_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : null;
-  const totalItens = 55;
+  const totalItens = _atRelTab==='fin_aber' ? 56 : 55;
   const nItens = Object.keys(r.itens_concluidos||{}).length;
   const pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100));
   const statusHtml = r.concluido_at
