@@ -1470,8 +1470,11 @@ function apfRespInput(inp){
   const v=inp.value.trim();
   const d=_apfLoad();
   d.resp=v;
+  const now=new Date();
+  const dd=String(now.getDate()).padStart(2,'0');
+  const mm=String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('apf-data').textContent=`${dd}/${mm}/${now.getFullYear()}`;
   if(v && !d.inicio){
-    const now=new Date();
     d.inicio=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
     document.getElementById('apf-inicio').textContent=d.inicio;
   }
@@ -1501,6 +1504,10 @@ function apfOpenCamera(n){
 
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
+  if(/^apf-foto-\d+$/.test(el.id)){
+    _apfToast('Tire a foto para marcar esta etapa.','📷');
+    return;
+  }
   const d=_apfLoad();
   if(!d.resp) return;
   const req=_apfSectionReq(el.id);
