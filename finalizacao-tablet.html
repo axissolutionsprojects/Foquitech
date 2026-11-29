@@ -1429,13 +1429,18 @@ function _apfFotoB64Save(d){localStorage.setItem('foqui_fin_aber_foto',JSON.stri
 function _apfFotoPathLoad(){try{return JSON.parse(localStorage.getItem('foqui_fin_aber_foto_url')||'{}');}catch(e){return {};}}
 function _apfFotoPathSave(d){localStorage.setItem('foqui_fin_aber_foto_url',JSON.stringify(d));}
 
+function _apfTodayStr(){const n=new Date();return String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();}
+
 function initAberturaFim(){
-  const d=_apfLoad();
-  const now=new Date();
-  const dd=String(now.getDate()).padStart(2,'0');
-  const mm=String(now.getMonth()+1).padStart(2,'0');
-  const yyyy=now.getFullYear();
-  document.getElementById('apf-data').textContent=`${dd}/${mm}/${yyyy}`;
+  let d=_apfLoad();
+  const todayStr=_apfTodayStr();
+  // Se a sessão salva é de outro dia, limpa inicio para capturar hora fresca
+  if(d._sessionDate && d._sessionDate!==todayStr){
+    delete d.inicio;
+    delete d._sessionDate;
+    _apfSave(d);
+  }
+  document.getElementById('apf-data').textContent=todayStr;
   if(d.resp){
     const inp=document.getElementById('apf-resp');
     if(inp) inp.value=d.resp;
@@ -1470,16 +1475,19 @@ function apfRespInput(inp){
   const v=inp.value.trim();
   const d=_apfLoad();
   d.resp=v;
-  const now=new Date();
-  const dd=String(now.getDate()).padStart(2,'0');
-  const mm=String(now.getMonth()+1).padStart(2,'0');
-  document.getElementById('apf-data').textContent=`${dd}/${mm}/${now.getFullYear()}`;
+  const todayStr=_apfTodayStr();
+  const dataEl=document.getElementById('apf-data');
+  if(dataEl) dataEl.textContent=todayStr;
   if(v && !d.inicio){
+    const now=new Date();
     d.inicio=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    document.getElementById('apf-inicio').textContent=d.inicio;
+    d._sessionDate=todayStr;
+    const inicioEl=document.getElementById('apf-inicio');
+    if(inicioEl) inicioEl.textContent=d.inicio;
   }
   _apfSave(d);
-  document.getElementById('apf-items').classList.toggle('apf-locked',!v);
+  const itemsEl=document.getElementById('apf-items');
+  if(itemsEl) itemsEl.classList.toggle('apf-locked',!v);
   _apfDebounceUpsert();
 }
 
