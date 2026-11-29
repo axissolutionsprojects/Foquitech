@@ -1440,13 +1440,24 @@ function initAberturaFim(){
     delete d._sessionDate;
     _apfSave(d);
   }
-  document.getElementById('apf-data').textContent=todayStr;
+  // Atualiza data sempre (nunca fica como —)
+  const dataEl=document.getElementById('apf-data');
+  if(dataEl) dataEl.textContent=todayStr;
   if(d.resp){
     const inp=document.getElementById('apf-resp');
     if(inp) inp.value=d.resp;
-    document.getElementById('apf-items').classList.remove('apf-locked');
+    const itemsEl=document.getElementById('apf-items');
+    if(itemsEl) itemsEl.classList.remove('apf-locked');
+    // Se há nome mas não há inicio (sessão resetada ou nova), seta a hora agora
+    if(!d.inicio){
+      const now=new Date();
+      d.inicio=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+      d._sessionDate=todayStr;
+      _apfSave(d);
+    }
   }
-  if(d.inicio) document.getElementById('apf-inicio').textContent=d.inicio;
+  const inicioEl=document.getElementById('apf-inicio');
+  if(inicioEl && d.inicio) inicioEl.textContent=d.inicio;
   document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
     if(d[el.id]) el.classList.add('done'); else el.classList.remove('done');
   });
@@ -1533,7 +1544,17 @@ function toggleApfChk(el){
   _apfDebounceUpsert();
 }
 
+function _apfRefreshHeader(){
+  const today=_apfTodayStr();
+  const dataEl=document.getElementById('apf-data');
+  if(dataEl && dataEl.textContent!==today) dataEl.textContent=today;
+  const d=_apfLoad();
+  const inicioEl=document.getElementById('apf-inicio');
+  if(inicioEl && d.inicio && inicioEl.textContent!==d.inicio) inicioEl.textContent=d.inicio;
+}
+
 function updateAberturaProgress(){
+  _apfRefreshHeader();
   const all=document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]:not(#apf-pronta)');
   let done=0;
   all.forEach(el=>{if(el.classList.contains('done'))done++;});
