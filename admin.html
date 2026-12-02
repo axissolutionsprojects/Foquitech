@@ -2094,28 +2094,34 @@ function _renderRelList(tab) {
     const [y,m,d2] = date.split('-');
     const label = `${d2}/${m}/${y}`;
     const dw = dias[new Date(date+'T12:00:00').getDay()];
-    const r = rows[0];
-    const itens = r.itens_concluidos||{};
-    const fotos = r.fotos||{};
-    const nItens = Object.keys(itens).filter(k=>!k.startsWith('_')).length;
-    const nFotos = Object.keys(fotos).filter(k=>!k.startsWith('_')).length;
-    const pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100));
-    const concluido = !!r.concluido_at;
-    const hora = r.concluido_at ? new Date(r.concluido_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : null;
-    const badgeHtml = concluido
-      ? `<div style="text-align:right;"><div style="width:32px;height:32px;border-radius:50%;background:rgba(126,207,178,.15);border:1.5px solid var(--verde);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:16px;margin-left:auto;">✓</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">${hora}</div></div>`
-      : `<div style="text-align:right;"><div style="font-size:11px;font-weight:700;color:#F3C65E;background:rgba(243,198,94,.1);border:1.5px solid rgba(243,198,94,.35);border-radius:20px;padding:4px 10px;white-space:nowrap;">${pct}% ↻</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">em andamento</div></div>`;
-    const barColor = concluido ? 'var(--verde)' : '#F3C65E';
+    const nOps = rows.length;
+    const nConcluidos = rows.filter(r => r.concluido_at).length;
+    const allDone = nConcluidos === nOps;
+    const pctAvg = Math.round(rows.reduce((s,r) => {
+      const nI = Object.keys(r.itens_concluidos||{}).filter(k=>!k.startsWith('_')).length;
+      return s + (r.concluido_at ? 100 : (r.progresso || Math.round(nI/totalItens*100)));
+    }, 0) / nOps);
+    let badgeHtml;
+    if (allDone) {
+      const hora = new Date(rows.map(r=>r.concluido_at).sort().pop()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      badgeHtml = `<div style="text-align:right;"><div style="width:32px;height:32px;border-radius:50%;background:rgba(126,207,178,.15);border:1.5px solid var(--verde);display:flex;align-items:center;justify-content:center;color:var(--verde);font-size:16px;margin-left:auto;">✓</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">${hora}</div></div>`;
+    } else {
+      badgeHtml = `<div style="text-align:right;"><div style="font-size:11px;font-weight:700;color:#F3C65E;background:rgba(243,198,94,.1);border:1.5px solid rgba(243,198,94,.35);border-radius:20px;padding:4px 10px;white-space:nowrap;">${pctAvg}% ↻</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">${nConcluidos}/${nOps} concluídos</div></div>`;
+    }
+    const barColor = allDone ? 'var(--verde)' : '#F3C65E';
+    const opsSub = nOps === 1
+      ? esc(rows[0].responsavel||'—')
+      : rows.map(r=>esc(r.responsavel||'—')).join(' · ');
     return `<div class="chart-card" style="cursor:pointer;padding:16px 20px;" onclick="showRelDet('${date}','${tab}')">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
         <div>
-          <div style="font-family:'Ohno',Georgia,serif;font-size:0.95rem;color:var(--cream);">${dw}, ${label}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${esc(r.responsavel||'—')} · ${nItens} itens · ${nFotos} foto${nFotos!==1?'s':''}</div>
+          <div style="font-family:'Ohno',Georgia,serif;font-size:0.95rem;color:var(--cream);">${dw}, ${label}${nOps>1?` <span style="font-size:11px;color:var(--muted);font-family:'Inter',sans-serif;">(${nOps} operadores)</span>`:''}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">${opsSub}</div>
         </div>
         ${badgeHtml}
       </div>
       <div style="height:4px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;">
-        <div style="height:100%;width:${pct}%;background:${barColor};border-radius:4px;transition:width .4s;"></div>
+        <div style="height:100%;width:${pctAvg}%;background:${barColor};border-radius:4px;transition:width .4s;"></div>
       </div>
     </div>`;
   }).join('');
@@ -2131,16 +2137,20 @@ function relVerMenos(tab) { _relSt[tab].page = 4; _renderRelList(tab); }
 async function loadRelTab(tab) {
   const list = document.getElementById('rel-list-'+tab);
   if (!list || !window._sb) return;
-  list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando...</div>';
-  closeRelDet(tab);
+  if (!_relSt[tab].all.length) list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">Carregando...</div>';
   const { data, error } = await window._sb.from('atendimento_sessoes')
-    .select('id,data,tab,responsavel,concluido_at,itens_concluidos,fotos,progresso')
+    .select('id,user_id,data,tab,responsavel,concluido_at,itens_concluidos,fotos,progresso')
     .eq('tab', tab)
     .order('data', { ascending: false })
     .order('concluido_at', { ascending: false, nullsFirst: false })
     .limit(120);
-  if (error || !data || !data.length) {
+  if (error) {
+    list.innerHTML = `<div style="color:var(--rosa);font-size:13px;padding:20px 0;">Erro ao carregar registros: ${esc(error.message||'Sem permissão de acesso.')} — Verifique as políticas RLS no Supabase.</div>`;
+    return;
+  }
+  if (!data || !data.length) {
     list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">Nenhum registro encontrado.</div>';
+    _relSt[tab].all = [];
     return;
   }
   const byDate = {};
@@ -2213,65 +2223,76 @@ async function showRelDet(date, tab) {
   if (!window._sb) return;
   const [{ data: sessoes }, { data: fotosDB }] = await Promise.all([
     window._sb.from('atendimento_sessoes').select('*').eq('tab',tab).eq('data',date),
-    window._sb.from('atendimento_fotos').select('item_id,foto_url,updated_at').eq('tab',tab).eq('data',date).order('updated_at')
+    window._sb.from('atendimento_fotos').select('user_id,item_id,foto_url,updated_at').eq('tab',tab).eq('data',date).order('updated_at')
   ]);
-  if (!sessoes||!sessoes.length) { body.innerHTML='<div style="color:var(--muted)">Sem dados.</div>'; return; }
-  const r = sessoes[0];
-  const hora = r.concluido_at ? new Date(r.concluido_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : null;
+  if (!sessoes||!sessoes.length) { body.innerHTML='<div style="color:var(--muted)">Sem dados para esta data.</div>'; return; }
   const totalItens = tab==='fin_aber' ? 56 : 55;
-  const itens = r.itens_concluidos||{};
-  const fotos = r.fotos||{};
-  const nItens = Object.keys(itens).filter(k=>!k.startsWith('_')).length;
-  const pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100));
-  const statusHtml = r.concluido_at
-    ? `<span style="background:rgba(126,207,178,.15);border:1.5px solid var(--verde);border-radius:20px;padding:4px 12px;color:var(--verde);font-size:12px;font-weight:700;">✓ Concluído às ${hora}</span>`
-    : `<span style="background:rgba(243,198,94,.1);border:1.5px solid rgba(243,198,94,.35);border-radius:20px;padding:4px 12px;color:#F3C65E;font-size:12px;font-weight:700;">↻ Em andamento — ${pct}%</span>`;
-  const fotosArr = fotosDB || [];
-  const meta = fotos._meta || {};
 
-  // Bloco extra para fin_aber
-  const finAberExtra = tab==='fin_aber' ? `
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
-      ${meta.inicio ? `<div><span style="font-size:11px;color:var(--muted);">INÍCIO</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(meta.inicio)}</div></div>` : ''}
-      ${meta.liberada ? `<div><span style="font-size:11px;color:var(--muted);">LIBERADA ÀS</span><div style="font-family:'Ohno',Georgia,serif;color:var(--verde);margin-top:2px;">${esc(meta.liberada)}</div></div>` : ''}
-      ${meta.conferido ? `<div><span style="font-size:11px;color:var(--muted);">CONFERIDO POR</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(meta.conferido)}</div></div>` : ''}
-    </div>
-    ${meta.pendencias ? `<div style="background:rgba(243,198,94,.07);border:1px solid rgba(243,198,94,.2);border-radius:12px;padding:12px 16px;margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">Pendências</div><div style="font-size:13px;color:var(--cream);white-space:pre-wrap;">${esc(meta.pendencias)}</div></div>` : ''}
-  ` : '';
-
-  body.innerHTML = `
-    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
-      <div><span style="font-size:11px;color:var(--muted);">RESPONSÁVEL</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(r.responsavel||'—')}</div></div>
-      <div><span style="font-size:11px;color:var(--muted);">ITENS CONCLUÍDOS</span><div style="font-family:'Ohno',Georgia,serif;color:var(--verde);margin-top:2px;">${nItens} / ${totalItens}</div></div>
-      <div style="margin-left:auto;">${statusHtml}</div>
-    </div>
-    <div style="height:6px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;margin-bottom:16px;">
-      <div style="height:100%;width:${pct}%;background:${r.concluido_at?'var(--verde)':'#F3C65E'};border-radius:6px;"></div>
-    </div>
-    ${finAberExtra}
-    ${fotosArr.length ? `<div><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;">Fotos registradas (${fotosArr.length})</div><div id="fotos-det-grid-${tab}" style="display:flex;flex-wrap:wrap;gap:8px;"><div style="color:var(--muted);font-size:12px;">Carregando fotos...</div></div></div>` : ''}
-  `;
-
-  if (fotosArr.length) {
-    const paths = fotosArr.map(f => _storagePath(f.foto_url)).filter(Boolean);
-    const { data: signed } = await window._sb.storage.from('atendimento').createSignedUrls(paths, 3600);
-    const urlMap = {};
+  // Batch sign all photo URLs at once
+  const allPaths = (fotosDB||[]).map(f => _storagePath(f.foto_url)).filter(Boolean);
+  let urlMap = {};
+  if (allPaths.length) {
+    const { data: signed } = await window._sb.storage.from('atendimento').createSignedUrls(allPaths, 3600);
     (signed||[]).forEach(s => { if (s.signedUrl) urlMap[s.path] = s.signedUrl; });
-    const grid = document.getElementById('fotos-det-grid-'+tab);
-    if (grid) {
-      grid.innerHTML = fotosArr.map(f => {
-        const path = _storagePath(f.foto_url);
-        const su = path && urlMap[path] ? urlMap[path] : f.foto_url;
-        const nomeItem = _ITEM_NOMES[f.item_id] || f.item_id;
-        const safeLabel = nomeItem.replace(/'/g,"&#39;");
-        const safeSu = su.replace(/'/g,'%27');
-        return `<div style="text-align:center;cursor:pointer;max-width:100px;" onclick="openPhotoLightbox('${safeSu}','${safeLabel}')">
-          <img src="${su}" style="width:100px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" onerror="this.style.opacity='.3'">
-          <div style="font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3;">${esc(nomeItem)}</div>
-        </div>`;
-      }).join('');
-    }
   }
+
+  // Group photos by user_id
+  const fotosByUser = {};
+  (fotosDB||[]).forEach(f => {
+    if (!fotosByUser[f.user_id]) fotosByUser[f.user_id] = [];
+    fotosByUser[f.user_id].push(f);
+  });
+
+  const sectionsHtml = sessoes.map((r, idx) => {
+    const hora = r.concluido_at ? new Date(r.concluido_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : null;
+    const itens = r.itens_concluidos||{};
+    const fotos = r.fotos||{};
+    const nItens = Object.keys(itens).filter(k=>!k.startsWith('_')).length;
+    const pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100));
+    const statusHtml = r.concluido_at
+      ? `<span style="background:rgba(126,207,178,.15);border:1.5px solid var(--verde);border-radius:20px;padding:4px 12px;color:var(--verde);font-size:12px;font-weight:700;">✓ Concluído às ${hora}</span>`
+      : `<span style="background:rgba(243,198,94,.1);border:1.5px solid rgba(243,198,94,.35);border-radius:20px;padding:4px 12px;color:#F3C65E;font-size:12px;font-weight:700;">↻ Em andamento — ${pct}%</span>`;
+    const meta = fotos._meta || {};
+    const finAberExtra = tab==='fin_aber' ? `
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        ${meta.inicio ? `<div><span style="font-size:11px;color:var(--muted);">INÍCIO</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(meta.inicio)}</div></div>` : ''}
+        ${meta.liberada ? `<div><span style="font-size:11px;color:var(--muted);">LIBERADA ÀS</span><div style="font-family:'Ohno',Georgia,serif;color:var(--verde);margin-top:2px;">${esc(meta.liberada)}</div></div>` : ''}
+        ${meta.conferido ? `<div><span style="font-size:11px;color:var(--muted);">CONFERIDO POR</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(meta.conferido)}</div></div>` : ''}
+      </div>
+      ${meta.pendencias ? `<div style="background:rgba(243,198,94,.07);border:1px solid rgba(243,198,94,.2);border-radius:12px;padding:12px 16px;margin-bottom:12px;"><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;">Pendências</div><div style="font-size:13px;color:var(--cream);white-space:pre-wrap;">${esc(meta.pendencias)}</div></div>` : ''}
+    ` : '';
+    const userFotos = fotosByUser[r.user_id] || [];
+    const fotosHtml = userFotos.length ? `
+      <div><div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px;">Fotos registradas (${userFotos.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${userFotos.map(f => {
+          const path = _storagePath(f.foto_url);
+          const su = (path && urlMap[path]) ? urlMap[path] : f.foto_url;
+          const nomeItem = _ITEM_NOMES[f.item_id] || f.item_id;
+          const safeLabel = nomeItem.replace(/'/g,"&#39;");
+          const safeSu = su.replace(/'/g,'%27');
+          return `<div style="text-align:center;cursor:pointer;max-width:100px;" onclick="openPhotoLightbox('${safeSu}','${safeLabel}')">
+            <img src="${su}" style="width:100px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" onerror="this.style.opacity='.3'">
+            <div style="font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3;">${esc(nomeItem)}</div>
+          </div>`;
+        }).join('')}
+      </div></div>` : '';
+    const sep = idx > 0 ? `<div style="border-top:1px solid var(--border);margin:16px 0;"></div>` : '';
+    return `${sep}
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:16px;">
+        <div><span style="font-size:11px;color:var(--muted);">RESPONSÁVEL</span><div style="font-family:'Ohno',Georgia,serif;color:var(--cream);margin-top:2px;">${esc(r.responsavel||'—')}</div></div>
+        <div><span style="font-size:11px;color:var(--muted);">ITENS CONCLUÍDOS</span><div style="font-family:'Ohno',Georgia,serif;color:var(--verde);margin-top:2px;">${nItens} / ${totalItens}</div></div>
+        <div style="margin-left:auto;">${statusHtml}</div>
+      </div>
+      <div style="height:6px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;margin-bottom:16px;">
+        <div style="height:100%;width:${pct}%;background:${r.concluido_at?'var(--verde)':'#F3C65E'};border-radius:6px;"></div>
+      </div>
+      ${finAberExtra}${fotosHtml}`;
+  }).join('');
+
+  body.innerHTML = sessoes.length > 1
+    ? `<div style="font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px;">${sessoes.length} operadores nesta data</div>${sectionsHtml}`
+    : sectionsHtml;
 }
 function closeRelDet(tab) {
   const d = document.getElementById('rel-detail-'+tab);
