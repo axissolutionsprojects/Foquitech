@@ -1308,11 +1308,23 @@ async function concluirTurno(tab){
 }
 
 /* Foto */
+function _b64toBlob(b64,type='image/jpeg'){
+  const bin=atob(b64.split(',')[1]);
+  const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type});
+}
 function saveFoto(iid,tab,inp){
   const file=inp.files[0];if(!file)return;
+  inp.value='';
+  const statusEl=document.getElementById('fstatus-'+iid);
+  if(statusEl){statusEl.textContent='↻';statusEl.style.color='#F3C65E';statusEl.onclick=null;}
   const reader=new FileReader();
+  reader.onerror=()=>{if(statusEl){statusEl.textContent='⚠ erro';statusEl.style.color='#F28EAA';}};
   reader.onload=e=>{
-    const img=new Image();img.onload=()=>{
+    const img=new Image();
+    img.onerror=()=>{if(statusEl){statusEl.textContent='⚠ erro';statusEl.style.color='#F28EAA';}};
+    img.onload=()=>{
       const cv=document.createElement('canvas');let w=img.width,h=img.height;
       if(w>900){h=Math.round(h*900/w);w=900;}if(h>675){w=Math.round(w*675/h);h=675;}
       cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
@@ -1336,7 +1348,7 @@ async function uploadFoto(iid,tab,b64){
   const statusEl=document.getElementById('fstatus-'+iid);
   if(statusEl){statusEl.textContent='↻';statusEl.style.color='#F3C65E';statusEl.onclick=null;}
   try{
-    const blob=await(await fetch(b64)).blob();
+    const blob=_b64toBlob(b64);
     const d=new Date();
     const dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
     const hms=String(d.getHours()).padStart(2,'0')+'-'+String(d.getMinutes()).padStart(2,'0')+'-'+String(d.getSeconds()).padStart(2,'0');

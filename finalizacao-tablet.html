@@ -1608,13 +1608,23 @@ async function upsertAberturaFim(concluindo){
   }catch(e){console.warn('upsertAberturaFim:',e.message);}
 }
 
+function _b64toBlob(b64,type='image/jpeg'){
+  const bin=atob(b64.split(',')[1]);
+  const arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type});
+}
 function saveApfFoto(inp,iid,nomeLabel){
   const file=inp.files[0];if(!file)return;
+  inp.value='';
   const st=document.getElementById('fstatus-'+iid);
   if(st){st.textContent='↻';st.style.color='var(--color-warning,#F3C65E)';}
   const reader=new FileReader();
+  reader.onerror=()=>{if(st){st.textContent='⚠ erro';st.style.color='#F28EAA';}};
   reader.onload=e=>{
-    const img=new Image();img.onload=()=>{
+    const img=new Image();
+    img.onerror=()=>{if(st){st.textContent='⚠ erro';st.style.color='#F28EAA';}};
+    img.onload=()=>{
       const cv=document.createElement('canvas');let w=img.width,h=img.height;
       if(w>900){h=Math.round(h*900/w);w=900;}if(h>675){w=Math.round(w*675/h);h=675;}
       cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
@@ -1622,8 +1632,8 @@ function saveApfFoto(inp,iid,nomeLabel){
       const fd=_apfFotoB64Load();fd[iid]=b64;_apfFotoB64Save(fd);
       const prev=document.getElementById('fprev-'+iid);
       if(prev){prev.src=b64;prev.classList.add('has-foto');}
-      const st=document.getElementById('fstatus-'+iid);
-      if(st){st.textContent='↻';st.style.color='#F3C65E';}
+      const st2=document.getElementById('fstatus-'+iid);
+      if(st2){st2.textContent='↻';st2.style.color='#F3C65E';}
       uploadApfFoto(iid,b64,nomeLabel);
     };img.src=e.target.result;
   };reader.readAsDataURL(file);
@@ -1634,7 +1644,7 @@ async function uploadApfFoto(iid,b64,nomeLabel){
   const st=document.getElementById('fstatus-'+iid);
   if(st){st.textContent='↻';st.style.color='var(--color-warning,#F3C65E)';}
   try{
-    const blob=await(await fetch(b64)).blob();
+    const blob=_b64toBlob(b64);
     const now=new Date();
     const dateStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const hms=String(now.getHours()).padStart(2,'0')+'-'+String(now.getMinutes()).padStart(2,'0')+'-'+String(now.getSeconds()).padStart(2,'0');

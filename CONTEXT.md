@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
-**Última atualização:** 19/11/2026
-**Cache SW atual:** `foqui-v58`
+**Última atualização:** 02/12/2026
+**Cache SW atual:** `foqui-v69`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -9,16 +9,60 @@
 
 | Rota | Arquivo | Status |
 |------|---------|--------|
-| `/` | `index.html` | ✅ v58 |
+| `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ Estável |
-| `/atendimento` | `atendimento-tablet.html` | ✅ v58 — fotos nomeadas HH-MM-SS_(nome_item).jpg |
-| `/admin` | `admin.html` | ✅ v58 — Realtime + notif push + voz FOQUI |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v65 — 2 abas: Abertura Praça (ativa) + Fechamento Praça (standby) |
+| `/atendimento` | `atendimento-tablet.html` | ✅ v65 |
+| `/admin` | `admin.html` | ✅ v65 — Relatórios em 3 containers: Abertura, Fechamento, Finalização |
 | `/login` | `login.html` | ✅ Estável |
 
 ---
 
-## Checklist — totais definitivos
+## Checklist Finalizacao — abas
+
+| Aba | Pane ID | Status | Notas |
+|-----|---------|--------|-------|
+| Abertura Praça | `chk-pane-abertura` | ✅ Ativo | 56 chk + 5 fotos Supabase, envio DB |
+| Fechamento Praça | `chk-pane-fechamento` | ⏳ Standby | Estrutura pronta, conteúdo pendente |
+
+### Abertura Praça — 6 seções
+
+| Seção | Itens | Foto obrigatória | Prerequisito para avançar |
+|-------|-------|-----------------|--------------------------|
+| 1. GNS no Expositor | 12 | apf-foto-1 | — |
+| 2. Praça de Sanduíches | 8 | apf-foto-2 | apf-foto-1 |
+| 3. Saladas, Wraps e Sobremesas | 11 | apf-foto-3 | apf-foto-2 |
+| 4. Praça de Finalização | 14 | apf-foto-4 | apf-foto-3 |
+| 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
+| 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
+
+**Comportamento v65:**
+- Data exibida automaticamente na carga (pane sem `display:none`)
+- Botões de câmera: `<button onclick="apfOpenCamera(N)">` — bloqueia com toast se foto anterior não tirada
+- `toggleApfChk` e `apfPracaPronta` verificam prerequisito via `_apfSectionReq`
+- Fotos comprimidas e enviadas ao bucket `atendimento` (tab=`fin_aber`)
+- Sessão em `atendimento_sessoes`, metadados em `fotos._meta`
+- Botão "Enviar confirmação" grava `concluido_at`
+
+---
+
+## Admin — Relatórios (v65)
+
+3 containers independentes em tab Relatórios:
+| Container | Tab DB | Total itens |
+|-----------|--------|-------------|
+| Checklist de Abertura | `aber` | 55 |
+| Checklist de Fechamento | `fech` | 55 |
+| Checklist de Finalização | `fin_aber` | 56 |
+
+**Realtime v65:**
+- `_applyRealtimeUpdate(tab, newRow)` atualiza `_relSt[tab].all` e renderiza imediatamente
+- Handler: aplica update instantâneo no UI → refresh DB em background após 2s
+- Sem espera de roundtrip completo ao banco
+
+---
+
+## Checklist Atendimento — totais definitivos
 
 | Tab | Total itens | IDs de controle |
 |-----|------------|-----------------|
@@ -31,36 +75,20 @@
 
 ---
 
-## Fotos — convenção de nomeação (v58)
+## Fotos — convenção de nomeação
 
-Formato do path no Storage:
-```
-{uid}/{YYYY-MM-DD}/{tab}/HH-MM-SS_(Nome_do_Item).jpg
-```
-- Hora exata no momento do upload
-- Nome extraído do `.at-lbl` do item no DOM (automático, sem mapa manual)
-- Acentos removidos, espaços/especiais → `_`
-
----
-
-## Admin — relatórios de checklist
-
-- `_renderAtRelList` e `showAtendDet`: ambos usam `totalItens = 55` e `pct = r.concluido_at ? 100 : (r.progresso || Math.round(nItens/totalItens*100))`
-- Sort: `concluido_at DESC nullsFirst:false` (concluídos primeiro)
-- Auto-refresh: 30s quando aba relatorios está ativa
-- **Realtime:** subscription `foqui-checklist-realtime` em `atendimento_sessoes` → `loadAtendRel()` instantâneo + notificação push com `speechSynthesis` voz "FOQUI" ao `concluido_at` aparecer
+Atendimento: `{uid}/{YYYY-MM-DD}/{tab}/HH-MM-SS_(Nome_do_Item).jpg`
+Finalização: `{uid}/{YYYY-MM-DD}/fin_aber/HH-MM-SS_(Secao).jpg`
 
 ---
 
 ## Segurança — fixes aplicados (v50+)
 
-- **C1** `app_metadata.perfil` para verificação de admin (imutável pelo usuário)
+- **C1** `app_metadata.perfil` para verificação de admin
 - **C2** API routes com Bearer token + perfil admin
-- **C3** `create-user` / `update-user` usam `app_metadata`
-- **A1** `esc()` anti-XSS em todos os innerHTML com dados do banco; `window.esc = esc` para acessar fora do module
-- **A3** Fotos salvas por PATH (não URL pública), signed URLs de 1h no admin
+- **A1** `esc()` anti-XSS; `window.esc = esc` para acessar fora do module
+- **A3** Fotos salvas por PATH, signed URLs de 1h no admin
 - **M1** Headers HTTP via `vercel.json`
-- **M2** `esm.sh` pinado `@2.49.1`
 - **M3** SW não cacheia supabase/esm/qrserver
 
 ---
@@ -74,8 +102,6 @@ Formato do path no Storage:
 | `/api/update-user` | POST | Bearer token admin |
 | `/api/delete-user` | DELETE | Bearer token admin |
 
-Shared helper: `api/_auth.js` — verifica JWT + `app_metadata.perfil === 'admin'`
-
 ---
 
 ## Supabase
@@ -84,6 +110,7 @@ Shared helper: `api/_auth.js` — verifica JWT + `app_metadata.perfil === 'admin
 - Bucket `atendimento`: privado, fotos por PATH, signed URLs de 1h no admin
 
 ## Próximos passos
-- Web Push real (admin fechado): VAPID keys + endpoint Vercel + subscription salva no banco
+- Conteúdo do Fechamento Praça (usuário ainda não tem as infos)
+- Web Push real: VAPID keys + endpoint Vercel + subscription salva no banco
 - Ativar Gestão de Ponto / RH / Financeiro (mockups prontos)
 - Filtro por data no relatório admin
