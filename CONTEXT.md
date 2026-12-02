@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
 **Última atualização:** 02/12/2026
-**Cache SW atual:** `foqui-v69`
+**Cache SW atual:** `foqui-v70`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -11,9 +11,9 @@
 |------|---------|--------|
 | `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ v65 — 2 abas: Abertura Praça (ativa) + Fechamento Praça (standby) |
-| `/atendimento` | `atendimento-tablet.html` | ✅ v65 |
-| `/admin` | `admin.html` | ✅ v65 — Relatórios em 3 containers: Abertura, Fechamento, Finalização |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v69 — 2 abas: Abertura Praça (ativa) + Fechamento Praça (standby) |
+| `/atendimento` | `atendimento-tablet.html` | ✅ v69 |
+| `/admin` | `admin.html` | ✅ v70 — Relatórios 3 containers, múltiplos operadores por data |
 | `/login` | `login.html` | ✅ Estável |
 
 ---
@@ -36,17 +36,19 @@
 | 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
 | 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
 
-**Comportamento v65:**
+**Comportamento v69:**
 - Data exibida automaticamente na carga (pane sem `display:none`)
 - Botões de câmera: `<button onclick="apfOpenCamera(N)">` — bloqueia com toast se foto anterior não tirada
 - `toggleApfChk` e `apfPracaPronta` verificam prerequisito via `_apfSectionReq`
 - Fotos comprimidas e enviadas ao bucket `atendimento` (tab=`fin_aber`)
 - Sessão em `atendimento_sessoes`, metadados em `fotos._meta`
 - Botão "Enviar confirmação" grava `concluido_at`
+- `_b64toBlob` via `atob` (não mais `fetch(b64).blob()`)
+- `inp.value=''` reset + `reader.onerror`/`img.onerror` handlers
 
 ---
 
-## Admin — Relatórios (v65)
+## Admin — Relatórios (v70)
 
 3 containers independentes em tab Relatórios:
 | Container | Tab DB | Total itens |
@@ -55,10 +57,20 @@
 | Checklist de Fechamento | `fech` | 55 |
 | Checklist de Finalização | `fin_aber` | 56 |
 
-**Realtime v65:**
-- `_applyRealtimeUpdate(tab, newRow)` atualiza `_relSt[tab].all` e renderiza imediatamente
-- Handler: aplica update instantâneo no UI → refresh DB em background após 2s
-- Sem espera de roundtrip completo ao banco
+**Comportamento v70:**
+- `loadRelTab`: select inclui `user_id`; não fecha detalhe ao refresh; mensagem de erro explícita com hint de RLS se permissão bloqueada
+- `_renderRelList`: exibe todos os operadores da data com progresso agregado; mostra "(N operadores)" quando múltiplos
+- `showRelDet`: exibe TODOS os operadores da data em seções separadas; fotos agrupadas por `user_id`; assinatura de URLs em batch (1 roundtrip)
+- `_applyRealtimeUpdate`: update correto via `user_id` (agora disponível no select)
+- Realtime: update instantâneo no UI + refresh DB em background após 2s
+- **⚠️ RLS**: se admin ver erro "Sem permissão", executar no Supabase SQL Editor:
+  ```sql
+  CREATE POLICY "Admin lê todas as sessões" ON atendimento_sessoes
+  FOR SELECT USING (
+    (auth.jwt() -> 'app_metadata' ->> 'perfil') = 'admin'
+    OR auth.uid() = user_id
+  );
+  ```
 
 ---
 
@@ -110,7 +122,8 @@ Finalização: `{uid}/{YYYY-MM-DD}/fin_aber/HH-MM-SS_(Secao).jpg`
 - Bucket `atendimento`: privado, fotos por PATH, signed URLs de 1h no admin
 
 ## Próximos passos
+- Verificar/aplicar política RLS no Supabase para admin ver todas as sessões
 - Conteúdo do Fechamento Praça (usuário ainda não tem as infos)
 - Web Push real: VAPID keys + endpoint Vercel + subscription salva no banco
 - Ativar Gestão de Ponto / RH / Financeiro (mockups prontos)
-- Filtro por data no relatório admin
+- Filtro por data nos relatórios de checklist (containers Abertura/Fechamento/Finalização)
