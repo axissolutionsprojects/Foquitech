@@ -1464,11 +1464,12 @@ function initAberturaFim(){
   if(inicioEl && d.inicio) inicioEl.textContent=d.inicio;
   // Restaurar cache de fotos ANTES de restaurar estados dos itens
   const fb=_apfFotoB64Load();
+  const fp=_apfFotoPathLoad();
   let _stateFixed=false;
   document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
     if(/^apf-foto-\d+$/.test(el.id)){
-      // Item de foto: só done se b64 de hoje existe no cache (upload real)
-      if(d[el.id] && fb[el.id]){
+      // Item de foto: só done se PATH Supabase confirmado (upload concluído)
+      if(d[el.id] && fp[el.id]){
         el.classList.add('done');
       } else {
         el.classList.remove('done');
@@ -1540,23 +1541,20 @@ function apfOpenCamera(n){
 
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
+  const fp=_apfFotoPathLoad();
   if(/^apf-foto-\d+$/.test(el.id)){
-    const prev=document.getElementById('fprev-'+el.id);
-    if(!prev||!prev.classList.contains('has-foto')){
+    // Só libera o check se o PATH do Supabase existe (upload concluído)
+    if(!fp[el.id]){
       _apfToast('Tire a foto para marcar esta etapa.','📷');
       return;
     }
-    // preview preenchido — permite toggle abaixo
   }
   const d=_apfLoad();
   if(!d.resp) return;
   const req=_apfSectionReq(el.id);
-  if(req){
-    const fb=_apfFotoB64Load();
-    if(!fb[req]){
-      _apfToast('Tire a foto desta seção antes de continuar.','📷');
-      return;
-    }
+  if(req && !fp[req]){
+    _apfToast('Tire a foto desta seção antes de continuar.','📷');
+    return;
   }
   el.classList.toggle('done');
   d[el.id]=el.classList.contains('done');

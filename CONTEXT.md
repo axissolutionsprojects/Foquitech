@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
 **Última atualização:** 03/12/2026
-**Cache SW atual:** `foqui-v71`
+**Cache SW atual:** `foqui-v74`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -11,7 +11,7 @@
 |------|---------|--------|
 | `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ v71 — fotos day-scoped, recovery automático |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v74 — gate de fotos usa PATH Supabase como fonte única de verdade |
 | `/atendimento` | `atendimento-tablet.html` | ✅ v69 |
 | `/admin` | `admin.html` | ✅ v70 — Relatórios 3 containers, múltiplos operadores por data |
 | `/login` | `login.html` | ✅ Estável |
@@ -36,14 +36,15 @@
 | 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
 | 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
 
-**Comportamento v71 (finalizacao):**
-- `_apfFotoB64Load/Save`: key `foqui_fin_aber_foto_YYYY-MM-DD` (day-scoped, como atendimento)
+**Comportamento v74 (finalizacao) — gate de fotos:**
+- `_apfFotoPathLoad()` = PATH confirmado no Supabase = única fonte de verdade para liberar check
+- `toggleApfChk`: item `apf-foto-N` → checa `fp[el.id]` (path); pré-requisito de seção → checa `fp[req]` (path)
+- `initAberturaFim`: restaura `apf-foto-N` como done SÓ se `fp[el.id]` existe
+- `has-foto` e B64 usados apenas para preview visual, nunca como gate de permissão
+- `_apfFotoB64Load/Save`: key `foqui_fin_aber_foto_YYYY-MM-DD` (day-scoped)
 - `_apfFotoPathLoad/Save`: key `foqui_fin_aber_foto_url_YYYY-MM-DD` (day-scoped)
 - `initAberturaFim` dia-change: reseta TODO o estado, preserva só `d.resp` (nome do operador)
-- `uploadApfFoto`: erro do `atendimento_fotos` upsert agora é capturado e relançado
-- `uploadApfFoto`: `st.onclick=null` no início e no retry (sem stacking)
 - `_apfRecoverPendingUploads()`: chamada após auth — re-envia fotos em localStorage sem path no Supabase
-  → se upload falhou por rede, na próxima abertura do app as fotos são reenviadas automaticamente
 
 ---
 
