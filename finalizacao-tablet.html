@@ -1424,20 +1424,24 @@ const _APF_KEY='foqui_fin_apf';
 
 function _apfLoad(){try{return JSON.parse(localStorage.getItem(_APF_KEY)||'{}');}catch(e){return {};}}
 function _apfSave(d){localStorage.setItem(_APF_KEY,JSON.stringify(d));}
-function _apfFotoB64Load(){try{return JSON.parse(localStorage.getItem('foqui_fin_aber_foto')||'{}');}catch(e){return {};}}
-function _apfFotoB64Save(d){localStorage.setItem('foqui_fin_aber_foto',JSON.stringify(d));}
-function _apfFotoPathLoad(){try{return JSON.parse(localStorage.getItem('foqui_fin_aber_foto_url')||'{}');}catch(e){return {};}}
-function _apfFotoPathSave(d){localStorage.setItem('foqui_fin_aber_foto_url',JSON.stringify(d));}
+function _apfTodayISO(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+function _apfFotoB64Key(){return 'foqui_fin_aber_foto_'+_apfTodayISO();}
+function _apfFotoPathKey(){return 'foqui_fin_aber_foto_url_'+_apfTodayISO();}
+function _apfFotoB64Load(){try{return JSON.parse(localStorage.getItem(_apfFotoB64Key())||'{}');}catch(e){return {};}}
+function _apfFotoB64Save(d){localStorage.setItem(_apfFotoB64Key(),JSON.stringify(d));}
+function _apfFotoPathLoad(){try{return JSON.parse(localStorage.getItem(_apfFotoPathKey())||'{}');}catch(e){return {};}}
+function _apfFotoPathSave(d){localStorage.setItem(_apfFotoPathKey(),JSON.stringify(d));}
 
 function _apfTodayStr(){const n=new Date();return String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();}
 
 function initAberturaFim(){
   let d=_apfLoad();
   const todayStr=_apfTodayStr();
-  // Se a sessão salva é de outro dia, limpa inicio para capturar hora fresca
+  // Novo dia: preserva só o nome do responsável, reseta tudo o mais
   if(d._sessionDate && d._sessionDate!==todayStr){
-    delete d.inicio;
-    delete d._sessionDate;
+    const savedResp=d.resp||'';
+    d={};
+    if(savedResp) d.resp=savedResp;
     _apfSave(d);
   }
   // Atualiza data sempre (nunca fica como —)
@@ -1632,8 +1636,6 @@ function saveApfFoto(inp,iid,nomeLabel){
       const fd=_apfFotoB64Load();fd[iid]=b64;_apfFotoB64Save(fd);
       const prev=document.getElementById('fprev-'+iid);
       if(prev){prev.src=b64;prev.classList.add('has-foto');}
-      const st2=document.getElementById('fstatus-'+iid);
-      if(st2){st2.textContent='↻';st2.style.color='#F3C65E';}
       uploadApfFoto(iid,b64,nomeLabel);
     };img.src=e.target.result;
   };reader.readAsDataURL(file);
@@ -1642,23 +1644,24 @@ function saveApfFoto(inp,iid,nomeLabel){
 async function uploadApfFoto(iid,b64,nomeLabel){
   if(!window._supabase||!window._session) return;
   const st=document.getElementById('fstatus-'+iid);
-  if(st){st.textContent='↻';st.style.color='var(--color-warning,#F3C65E)';}
+  if(st){st.textContent='↻';st.style.color='#F3C65E';st.onclick=null;}
   try{
     const blob=_b64toBlob(b64);
+    const dateStr=_apfTodayISO();
     const now=new Date();
-    const dateStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     const hms=String(now.getHours()).padStart(2,'0')+'-'+String(now.getMinutes()).padStart(2,'0')+'-'+String(now.getSeconds()).padStart(2,'0');
     const nomeSlug=(nomeLabel||iid).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
     const uid=window._session.user.id;
     const path=`${uid}/${dateStr}/fin_aber/${hms}_(${nomeSlug}).jpg`;
-    const{error}=await window._supabase.storage.from('atendimento').upload(path,blob,{contentType:'image/jpeg',upsert:true});
-    if(error) throw error;
+    const{error:stErr}=await window._supabase.storage.from('atendimento').upload(path,blob,{contentType:'image/jpeg',upsert:true});
+    if(stErr) throw stErr;
     const pd=_apfFotoPathLoad();pd[iid]=path;_apfFotoPathSave(pd);
-    await window._supabase.from('atendimento_fotos').upsert(
+    const{error:dbErr}=await window._supabase.from('atendimento_fotos').upsert(
       {user_id:uid,data:dateStr,tab:'fin_aber',item_id:iid,foto_url:path,updated_at:new Date().toISOString()},
       {onConflict:'user_id,data,tab,item_id'}
     );
-    if(st){st.textContent='✓';st.style.color='#8BE6B2';}
+    if(dbErr) throw dbErr;
+    if(st){st.textContent='✓';st.style.color='#8BE6B2';st.onclick=null;}
     // Auto-marcar item como done ao enviar foto com sucesso
     const chkEl=document.getElementById(iid);
     if(chkEl&&!chkEl.classList.contains('done')){
@@ -1669,8 +1672,18 @@ async function uploadApfFoto(iid,b64,nomeLabel){
   }catch(err){
     console.warn('uploadApfFoto:',err);
     if(st){st.textContent='⚠ tentar de novo';st.style.color='#F28EAA';st.style.cursor='pointer';
-      st.onclick=()=>{const b64c=_apfFotoB64Load()[iid];if(b64c)uploadApfFoto(iid,b64c,nomeLabel);};}
+      st.onclick=()=>{st.onclick=null;const b64c=_apfFotoB64Load()[iid];if(b64c)uploadApfFoto(iid,b64c,nomeLabel);};}
   }
+}
+
+const _APF_FOTO_NOMES={'apf-foto-1':'GNS no Expositor','apf-foto-2':'Praca de Sanduiches','apf-foto-3':'Saladas Wraps Sobremesas','apf-foto-4':'Praca de Finalizacao','apf-foto-5':'Reposicao de Embalagens'};
+function _apfRecoverPendingUploads(){
+  if(!window._supabase||!window._session) return;
+  const fb=_apfFotoB64Load();
+  const fp=_apfFotoPathLoad();
+  Object.keys(_APF_FOTO_NOMES).forEach(iid=>{
+    if(fb[iid]&&!fp[iid]) uploadApfFoto(iid,fb[iid],_APF_FOTO_NOMES[iid]);
+  });
 }
 
 function viewApfFoto(iid){
@@ -1912,6 +1925,7 @@ function goBack(url){sessionStorage.setItem('vt-back','1');location.href=url;}
       if(!session){ location.replace('login.html'); return; }
       window._supabase = sb;
       window._session = session;
+      _apfRecoverPendingUploads();
       var nome=(session.user.user_metadata&&session.user.user_metadata.nome)||session.user.email.split('@')[0];
       document.querySelectorAll('.date-pill').forEach(function(pill){
         var w=document.createElement('div');
