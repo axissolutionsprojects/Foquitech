@@ -1528,8 +1528,12 @@ function apfOpenCamera(n){
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
   if(/^apf-foto-\d+$/.test(el.id)){
-    _apfToast('Tire a foto para marcar esta etapa.','📷');
-    return;
+    const prev=document.getElementById('fprev-'+el.id);
+    if(!prev||!prev.classList.contains('has-foto')){
+      _apfToast('Tire a foto para marcar esta etapa.','📷');
+      return;
+    }
+    // preview preenchido — permite toggle abaixo
   }
   const d=_apfLoad();
   if(!d.resp) return;
