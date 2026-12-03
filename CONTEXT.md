@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
-**Última atualização:** 02/12/2026
-**Cache SW atual:** `foqui-v70`
+**Última atualização:** 03/12/2026
+**Cache SW atual:** `foqui-v71`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -11,7 +11,7 @@
 |------|---------|--------|
 | `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ v69 — 2 abas: Abertura Praça (ativa) + Fechamento Praça (standby) |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v71 — fotos day-scoped, recovery automático |
 | `/atendimento` | `atendimento-tablet.html` | ✅ v69 |
 | `/admin` | `admin.html` | ✅ v70 — Relatórios 3 containers, múltiplos operadores por data |
 | `/login` | `login.html` | ✅ Estável |
@@ -36,15 +36,14 @@
 | 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
 | 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
 
-**Comportamento v69:**
-- Data exibida automaticamente na carga (pane sem `display:none`)
-- Botões de câmera: `<button onclick="apfOpenCamera(N)">` — bloqueia com toast se foto anterior não tirada
-- `toggleApfChk` e `apfPracaPronta` verificam prerequisito via `_apfSectionReq`
-- Fotos comprimidas e enviadas ao bucket `atendimento` (tab=`fin_aber`)
-- Sessão em `atendimento_sessoes`, metadados em `fotos._meta`
-- Botão "Enviar confirmação" grava `concluido_at`
-- `_b64toBlob` via `atob` (não mais `fetch(b64).blob()`)
-- `inp.value=''` reset + `reader.onerror`/`img.onerror` handlers
+**Comportamento v71 (finalizacao):**
+- `_apfFotoB64Load/Save`: key `foqui_fin_aber_foto_YYYY-MM-DD` (day-scoped, como atendimento)
+- `_apfFotoPathLoad/Save`: key `foqui_fin_aber_foto_url_YYYY-MM-DD` (day-scoped)
+- `initAberturaFim` dia-change: reseta TODO o estado, preserva só `d.resp` (nome do operador)
+- `uploadApfFoto`: erro do `atendimento_fotos` upsert agora é capturado e relançado
+- `uploadApfFoto`: `st.onclick=null` no início e no retry (sem stacking)
+- `_apfRecoverPendingUploads()`: chamada após auth — re-envia fotos em localStorage sem path no Supabase
+  → se upload falhou por rede, na próxima abertura do app as fotos são reenviadas automaticamente
 
 ---
 
@@ -58,11 +57,9 @@
 | Checklist de Finalização | `fin_aber` | 56 |
 
 **Comportamento v70:**
-- `loadRelTab`: select inclui `user_id`; não fecha detalhe ao refresh; mensagem de erro explícita com hint de RLS se permissão bloqueada
-- `_renderRelList`: exibe todos os operadores da data com progresso agregado; mostra "(N operadores)" quando múltiplos
-- `showRelDet`: exibe TODOS os operadores da data em seções separadas; fotos agrupadas por `user_id`; assinatura de URLs em batch (1 roundtrip)
-- `_applyRealtimeUpdate`: update correto via `user_id` (agora disponível no select)
-- Realtime: update instantâneo no UI + refresh DB em background após 2s
+- `loadRelTab`: select inclui `user_id`; não fecha detalhe ao refresh; mensagem de erro explícita com hint de RLS
+- `_renderRelList`: exibe todos os operadores da data com progresso agregado
+- `showRelDet`: exibe TODOS os operadores da data em seções separadas; fotos agrupadas por `user_id`; assinatura de URLs em batch
 - **⚠️ RLS**: se admin ver erro "Sem permissão", executar no Supabase SQL Editor:
   ```sql
   CREATE POLICY "Admin lê todas as sessões" ON atendimento_sessoes
@@ -126,4 +123,4 @@ Finalização: `{uid}/{YYYY-MM-DD}/fin_aber/HH-MM-SS_(Secao).jpg`
 - Conteúdo do Fechamento Praça (usuário ainda não tem as infos)
 - Web Push real: VAPID keys + endpoint Vercel + subscription salva no banco
 - Ativar Gestão de Ponto / RH / Financeiro (mockups prontos)
-- Filtro por data nos relatórios de checklist (containers Abertura/Fechamento/Finalização)
+- Filtro por data nos relatórios de checklist
