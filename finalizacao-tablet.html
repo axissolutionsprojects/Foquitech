@@ -1462,14 +1462,27 @@ function initAberturaFim(){
   }
   const inicioEl=document.getElementById('apf-inicio');
   if(inicioEl && d.inicio) inicioEl.textContent=d.inicio;
+  // Restaurar cache de fotos ANTES de restaurar estados dos itens
+  const fb=_apfFotoB64Load();
+  let _stateFixed=false;
   document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
-    if(d[el.id]) el.classList.add('done'); else el.classList.remove('done');
+    if(/^apf-foto-\d+$/.test(el.id)){
+      // Item de foto: só done se b64 de hoje existe no cache (upload real)
+      if(d[el.id] && fb[el.id]){
+        el.classList.add('done');
+      } else {
+        el.classList.remove('done');
+        if(d[el.id]){delete d[el.id];_stateFixed=true;}
+      }
+    } else {
+      if(d[el.id]) el.classList.add('done'); else el.classList.remove('done');
+    }
   });
+  if(_stateFixed) _apfSave(d);
   if(d.liberada) document.getElementById('apf-liberada').textContent=d.liberada;
   if(d.conferido){const ci=document.getElementById('apf-conferido');if(ci)ci.value=d.conferido;}
   if(d.pendencias){const pa=document.getElementById('apf-pendencias');if(pa)pa.value=d.pendencias;}
   // Restaurar previews de fotos do cache b64
-  const fb=_apfFotoB64Load();
   ['apf-foto-1','apf-foto-2','apf-foto-3','apf-foto-4','apf-foto-5'].forEach(iid=>{
     if(fb[iid]){
       const img=document.getElementById('fprev-'+iid);
