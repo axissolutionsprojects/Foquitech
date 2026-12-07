@@ -1,4 +1,4 @@
-const CACHE = 'foqui-v74';
+const CACHE = 'foqui-v75';
 const STATIC = [
   '/', '/producao', '/finalizacao', '/atendimento', '/login', '/admin',
   '/index.html', '/producao-tablet.html', '/finalizacao-tablet.html',
@@ -19,9 +19,13 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-  ));
+  e.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.matchAll({type:'window'})).then(clients => {
+      clients.forEach(c => c.postMessage({type:'SW_UPDATED',cache:CACHE}));
+    })
+  );
   self.clients.claim();
 });
 

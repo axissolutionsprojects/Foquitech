@@ -1973,4 +1973,11 @@ function doLogout(){
     </div>
   </div>
 </div>
-<div id="glass-ov" class="glass-overlay"></div><script>if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body></html>
+<div id="glass-ov" class="glass-overlay"></div><script>
+if("serviceWorker"in navigator){
+  navigator.serviceWorker.register("/sw.js").catch(function(){});
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='SW_UPDATED') window.location.reload();
+  });
+}
+</script></body></html>

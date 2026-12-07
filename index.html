@@ -181,4 +181,11 @@ function doLogout(){
 }
 
 function goBack(url){sessionStorage.setItem('vt-back','1');location.href=url;}
-</script><script>if("serviceWorker"in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}</script></body></html>
+</script><script>
+if("serviceWorker"in navigator){
+  navigator.serviceWorker.register("/sw.js").catch(function(){});
+  navigator.serviceWorker.addEventListener("message",function(e){
+    if(e.data&&e.data.type==="SW_UPDATED") window.location.reload();
+  });
+}
+</script></body></html>

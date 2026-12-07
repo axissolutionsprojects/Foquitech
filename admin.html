@@ -2385,5 +2385,12 @@ function _storagePath(ref) {
   <div id="photo-lb-label" style="font-family:'Heading',Arial,sans-serif;font-size:12px;letter-spacing:.08em;color:rgba(255,243,216,.55);text-transform:uppercase;"></div>
 </div>
 
+<script>
+if("serviceWorker"in navigator){
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='SW_UPDATED') window.location.reload();
+  });
+}
+</script>
 </body>
 </html>

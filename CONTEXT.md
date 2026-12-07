@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
-**Última atualização:** 03/12/2026
-**Cache SW atual:** `foqui-v74`
+**Última atualização:** 07/12/2026
+**Cache SW atual:** `foqui-v75`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -11,10 +11,16 @@
 |------|---------|--------|
 | `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ v74 — gate de fotos usa PATH Supabase como fonte única de verdade |
-| `/atendimento` | `atendimento-tablet.html` | ✅ v69 |
-| `/admin` | `admin.html` | ✅ v70 — Relatórios 3 containers, múltiplos operadores por data |
-| `/login` | `login.html` | ✅ Estável |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v75 — gate por PATH, auto-reload ao atualizar SW |
+| `/atendimento` | `atendimento-tablet.html` | ✅ v69 + SW reload |
+| `/admin` | `admin.html` | ✅ v70 + SW reload |
+| `/login` | `login.html` | ✅ Estável + SW reload |
+
+---
+
+## Service Worker — atualização automática
+
+A partir de v75, quando um novo SW ativa ele envia `{type:'SW_UPDATED'}` para todos os clientes abertos. Todos os HTMLs têm listener que faz `window.location.reload()` ao receber essa mensagem. Isso garante que nenhuma página fique rodando com JS antigo após um deploy.
 
 ---
 
@@ -36,7 +42,7 @@
 | 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
 | 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
 
-**Comportamento v74 (finalizacao) — gate de fotos:**
+**Comportamento v75 (finalizacao) — gate de fotos:**
 - `_apfFotoPathLoad()` = PATH confirmado no Supabase = única fonte de verdade para liberar check
 - `toggleApfChk`: item `apf-foto-N` → checa `fp[el.id]` (path); pré-requisito de seção → checa `fp[req]` (path)
 - `initAberturaFim`: restaura `apf-foto-N` como done SÓ se `fp[el.id]` existe
