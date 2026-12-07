@@ -1483,13 +1483,16 @@ function initAberturaFim(){
   if(d.liberada) document.getElementById('apf-liberada').textContent=d.liberada;
   if(d.conferido){const ci=document.getElementById('apf-conferido');if(ci)ci.value=d.conferido;}
   if(d.pendencias){const pa=document.getElementById('apf-pendencias');if(pa)pa.value=d.pendencias;}
-  // Restaurar previews de fotos do cache b64
+  // Restaurar previews: B64 presente → mostra; ausente → limpa (impede preview fantasma)
   ['apf-foto-1','apf-foto-2','apf-foto-3','apf-foto-4','apf-foto-5'].forEach(iid=>{
+    const img=document.getElementById('fprev-'+iid);
+    const st=document.getElementById('fstatus-'+iid);
     if(fb[iid]){
-      const img=document.getElementById('fprev-'+iid);
-      const st=document.getElementById('fstatus-'+iid);
       if(img){img.src=fb[iid];img.classList.add('has-foto');}
       if(st){st.textContent='✓';st.style.color='#8BE6B2';}
+    } else {
+      if(img){img.src='';img.classList.remove('has-foto');}
+      if(st){st.textContent='';st.style.color='';}
     }
   });
   // Botão enviar: se já foi concluído hoje, mostrar estado concluído
@@ -1541,20 +1544,17 @@ function apfOpenCamera(n){
 
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
+  // apf-foto-N: controlado exclusivamente pela captura — nunca por click manual
+  if(/^apf-foto-\d+$/.test(el.id)){
+    _apfToast('Tire a foto para marcar esta etapa.','📷');
+    return;
+  }
   const d=_apfLoad();
   if(!d.resp) return;
-  const jaMarcado=el.classList.contains('done');
-  if(!jaMarcado){
-    // Gate idêntico ao atendimento: B64 (captura) como única fonte de verdade
-    const fb=_apfFotoB64Load();
-    if(/^apf-foto-\d+$/.test(el.id)){
-      if(!fb[el.id]){
-        _apfToast('Tire a foto para marcar esta etapa.','📷');
-        return;
-      }
-    }
+  // Gate de seção: B64 da foto anterior deve existir
+  if(!el.classList.contains('done')){
     const req=_apfSectionReq(el.id);
-    if(req && !fb[req]){
+    if(req && !_apfFotoB64Load()[req]){
       _apfToast('Tire a foto desta seção antes de continuar.','📷');
       return;
     }
@@ -1654,6 +1654,13 @@ function saveApfFoto(inp,iid,nomeLabel){
       const fd=_apfFotoB64Load();fd[iid]=b64;_apfFotoB64Save(fd);
       const prev=document.getElementById('fprev-'+iid);
       if(prev){prev.src=b64;prev.classList.add('has-foto');}
+      // Auto-marcar done na captura — a marcação NÃO depende do upload
+      const chkEl=document.getElementById(iid);
+      if(chkEl&&!chkEl.classList.contains('done')){
+        chkEl.classList.add('done');
+        const ds=_apfLoad();ds[iid]=true;_apfSave(ds);
+        updateAberturaProgress();_apfDebounceUpsert();
+      }
       uploadApfFoto(iid,b64,nomeLabel);
     };img.src=e.target.result;
   };reader.readAsDataURL(file);
