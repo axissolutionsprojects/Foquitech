@@ -1413,6 +1413,7 @@ function _updateOpBanner(){
 function initChk(){
   const data=_chkLoad();
   document.querySelectorAll('#f-checklist .chk[id]').forEach(el=>{
+    if(el.id.startsWith('apf-')) return; // gerenciado exclusivamente por initAberturaFim
     if(data[el.id]) el.classList.add('done'); else el.classList.remove('done');
   });
   updateChkProgress();
@@ -1464,12 +1465,11 @@ function initAberturaFim(){
   if(inicioEl && d.inicio) inicioEl.textContent=d.inicio;
   // Restaurar cache de fotos ANTES de restaurar estados dos itens
   const fb=_apfFotoB64Load();
-  const fp=_apfFotoPathLoad();
   let _stateFixed=false;
   document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
     if(/^apf-foto-\d+$/.test(el.id)){
-      // Item de foto: só done se PATH Supabase confirmado (upload concluído)
-      if(d[el.id] && fp[el.id]){
+      // Gate: B64 (captura hoje) — mesmo critério do toggleApfChk e do atendimento
+      if(d[el.id] && fb[el.id]){
         el.classList.add('done');
       } else {
         el.classList.remove('done');
@@ -1541,20 +1541,23 @@ function apfOpenCamera(n){
 
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
-  const fp=_apfFotoPathLoad();
-  if(/^apf-foto-\d+$/.test(el.id)){
-    // Só libera o check se o PATH do Supabase existe (upload concluído)
-    if(!fp[el.id]){
-      _apfToast('Tire a foto para marcar esta etapa.','📷');
-      return;
-    }
-  }
   const d=_apfLoad();
   if(!d.resp) return;
-  const req=_apfSectionReq(el.id);
-  if(req && !fp[req]){
-    _apfToast('Tire a foto desta seção antes de continuar.','📷');
-    return;
+  const jaMarcado=el.classList.contains('done');
+  if(!jaMarcado){
+    // Gate idêntico ao atendimento: B64 (captura) como única fonte de verdade
+    const fb=_apfFotoB64Load();
+    if(/^apf-foto-\d+$/.test(el.id)){
+      if(!fb[el.id]){
+        _apfToast('Tire a foto para marcar esta etapa.','📷');
+        return;
+      }
+    }
+    const req=_apfSectionReq(el.id);
+    if(req && !fb[req]){
+      _apfToast('Tire a foto desta seção antes de continuar.','📷');
+      return;
+    }
   }
   el.classList.toggle('done');
   d[el.id]=el.classList.contains('done');
