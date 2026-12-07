@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
 **Última atualização:** 07/12/2026
-**Cache SW atual:** `foqui-v75`
+**Cache SW atual:** `foqui-v76`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -11,16 +11,16 @@
 |------|---------|--------|
 | `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ v75 — gate por PATH, auto-reload ao atualizar SW |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v76 — gate B64, igual atendimento |
 | `/atendimento` | `atendimento-tablet.html` | ✅ v69 + SW reload |
 | `/admin` | `admin.html` | ✅ v70 + SW reload |
 | `/login` | `login.html` | ✅ Estável + SW reload |
 
 ---
 
-## Service Worker — atualização automática
+## Service Worker — atualização automática (v75+)
 
-A partir de v75, quando um novo SW ativa ele envia `{type:'SW_UPDATED'}` para todos os clientes abertos. Todos os HTMLs têm listener que faz `window.location.reload()` ao receber essa mensagem. Isso garante que nenhuma página fique rodando com JS antigo após um deploy.
+SW envia `{type:'SW_UPDATED'}` ao ativar → todos os HTMLs fazem `window.location.reload()`.
 
 ---
 
@@ -42,15 +42,14 @@ A partir de v75, quando um novo SW ativa ele envia `{type:'SW_UPDATED'}` para to
 | 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
 | 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
 
-**Comportamento v75 (finalizacao) — gate de fotos:**
-- `_apfFotoPathLoad()` = PATH confirmado no Supabase = única fonte de verdade para liberar check
-- `toggleApfChk`: item `apf-foto-N` → checa `fp[el.id]` (path); pré-requisito de seção → checa `fp[req]` (path)
-- `initAberturaFim`: restaura `apf-foto-N` como done SÓ se `fp[el.id]` existe
-- `has-foto` e B64 usados apenas para preview visual, nunca como gate de permissão
-- `_apfFotoB64Load/Save`: key `foqui_fin_aber_foto_YYYY-MM-DD` (day-scoped)
-- `_apfFotoPathLoad/Save`: key `foqui_fin_aber_foto_url_YYYY-MM-DD` (day-scoped)
-- `initAberturaFim` dia-change: reseta TODO o estado, preserva só `d.resp` (nome do operador)
-- `_apfRecoverPendingUploads()`: chamada após auth — re-envia fotos em localStorage sem path no Supabase
+**Comportamento v76 (finalizacao) — gate de fotos:**
+- Gate idêntico ao atendimento: `_apfFotoB64Load()[iid]` (B64 capturado hoje) como única fonte de verdade
+- Gate só atua ao MARCAR (não ao desmarcar) — igual atendimento `if(!jaMarcado){...}`
+- `initChk` skip `apf-` items: `if(el.id.startsWith('apf-')) return` — evita `foqui_fin_rep` sobrescrever estado de abertura
+- `initAberturaFim` restore usa B64 — gate e restore usam a mesma fonte (consistente)
+- B64 key: `foqui_fin_aber_foto_YYYY-MM-DD` (day-scoped)
+- PATH key: `foqui_fin_aber_foto_url_YYYY-MM-DD` (day-scoped, usado só para upload/admin)
+- `_apfRecoverPendingUploads()`: chamada após auth — re-envia fotos com B64 mas sem path
 
 ---
 
@@ -63,18 +62,14 @@ A partir de v75, quando um novo SW ativa ele envia `{type:'SW_UPDATED'}` para to
 | Checklist de Fechamento | `fech` | 55 |
 | Checklist de Finalização | `fin_aber` | 56 |
 
-**Comportamento v70:**
-- `loadRelTab`: select inclui `user_id`; não fecha detalhe ao refresh; mensagem de erro explícita com hint de RLS
-- `_renderRelList`: exibe todos os operadores da data com progresso agregado
-- `showRelDet`: exibe TODOS os operadores da data em seções separadas; fotos agrupadas por `user_id`; assinatura de URLs em batch
-- **⚠️ RLS**: se admin ver erro "Sem permissão", executar no Supabase SQL Editor:
-  ```sql
-  CREATE POLICY "Admin lê todas as sessões" ON atendimento_sessoes
-  FOR SELECT USING (
-    (auth.jwt() -> 'app_metadata' ->> 'perfil') = 'admin'
-    OR auth.uid() = user_id
-  );
-  ```
+**⚠️ RLS**: se admin ver erro, executar no Supabase SQL Editor:
+```sql
+CREATE POLICY "Admin lê todas as sessões" ON atendimento_sessoes
+FOR SELECT USING (
+  (auth.jwt() -> 'app_metadata' ->> 'perfil') = 'admin'
+  OR auth.uid() = user_id
+);
+```
 
 ---
 
@@ -84,10 +79,6 @@ A partir de v75, quando um novo SW ativa ele envia `{type:'SW_UPDATED'}` para to
 |-----|------------|-----------------|
 | Abertura (AI) | 60 | aber-1 … aber-45d |
 | Fechamento (FI) | 59 | fech-1c … fech-46 |
-
-**Itens com foto obrigatória:**
-- `ABER_FOTO` (16 ids): aber-7b, aber-20, aber-20b, aber-26b, aber-28, aber-31, aber-32b–32f, aber-39, aber-44b, aber-45b–45d
-- `FECH_FOTO` (18 ids): fech-1c, fech-1d, fech-1b, fech-2b, fech-7, fech-8b, fech-12, fech-12b, fech-14b, fech-15, fech-18, fech-18b, fech-18c, fech-20b, fech-27, fech-27b, fech-33b, fech-42
 
 ---
 
