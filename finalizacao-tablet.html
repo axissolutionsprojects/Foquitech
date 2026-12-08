@@ -779,15 +779,18 @@ function updateChkProgress(){
     const sandDone=document.querySelectorAll('#chk-pane-prod .chk.is-sand.done');
     const out=document.querySelectorAll('#chk-pane-prod .chk.is-out');
     const outDone=document.querySelectorAll('#chk-pane-prod .chk.is-out.done');
-    document.getElementById('chk-fill-sand').style.width=sand.length?Math.round(sandDone.length/sand.length*100)+'%':'0%';
-    document.getElementById('chk-cnt-sand').textContent=sandDone.length+' / '+sand.length;
-    document.getElementById('chk-fill-out').style.width=out.length?Math.round(outDone.length/out.length*100)+'%':'0%';
-    document.getElementById('chk-cnt-out').textContent=outDone.length+' / '+out.length;
+    const fS=document.getElementById('chk-fill-sand');const cS=document.getElementById('chk-cnt-sand');
+    const fO=document.getElementById('chk-fill-out');const cO=document.getElementById('chk-cnt-out');
+    if(fS) fS.style.width=sand.length?Math.round(sandDone.length/sand.length*100)+'%':'0%';
+    if(cS) cS.textContent=sandDone.length+' / '+sand.length;
+    if(fO) fO.style.width=out.length?Math.round(outDone.length/out.length*100)+'%':'0%';
+    if(cO) cO.textContent=outDone.length+' / '+out.length;
   } else {
     const all=document.querySelectorAll('#chk-pane-rep .chk');
     const done=document.querySelectorAll('#chk-pane-rep .chk.done');
-    document.getElementById('chk-fill-rep').style.width=all.length?Math.round(done.length/all.length*100)+'%':'0%';
-    document.getElementById('chk-cnt-rep').textContent=done.length+' / '+all.length;
+    const fR=document.getElementById('chk-fill-rep');const cR=document.getElementById('chk-cnt-rep');
+    if(fR) fR.style.width=all.length?Math.round(done.length/all.length*100)+'%':'0%';
+    if(cR) cR.textContent=done.length+' / '+all.length;
   }
 }
 function switchChkTab(tab,btn){
