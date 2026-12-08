@@ -1,6 +1,6 @@
 # CONTEXT — Foqui Sanduíches · Painel Operacional
-**Última atualização:** 07/12/2026
-**Cache SW atual:** `foqui-v76`
+**Última atualização:** 08/12/2026
+**Cache SW atual:** `foqui-v78`
 **Deploy:** https://foquitech.vercel.app
 
 ---
@@ -11,7 +11,7 @@
 |------|---------|--------|
 | `/` | `index.html` | ✅ v65 |
 | `/producao` | `producao-tablet.html` | ✅ Estável |
-| `/finalizacao` | `finalizacao-tablet.html` | ✅ v76 — gate B64, igual atendimento |
+| `/finalizacao` | `finalizacao-tablet.html` | ✅ v78 — gate DOM has-foto (definitivo) |
 | `/atendimento` | `atendimento-tablet.html` | ✅ v69 + SW reload |
 | `/admin` | `admin.html` | ✅ v70 + SW reload |
 | `/login` | `login.html` | ✅ Estável + SW reload |
@@ -42,14 +42,17 @@ SW envia `{type:'SW_UPDATED'}` ao ativar → todos os HTMLs fazem `window.locati
 | 5. Reposição de Embalagens | 9 | apf-foto-5 | apf-foto-4 |
 | 6. Raio-X da Praça | 2 chk + textarea | — | apf-foto-5 |
 
-**Comportamento v76 (finalizacao) — gate de fotos:**
-- Gate idêntico ao atendimento: `_apfFotoB64Load()[iid]` (B64 capturado hoje) como única fonte de verdade
-- Gate só atua ao MARCAR (não ao desmarcar) — igual atendimento `if(!jaMarcado){...}`
-- `initChk` skip `apf-` items: `if(el.id.startsWith('apf-')) return` — evita `foqui_fin_rep` sobrescrever estado de abertura
-- `initAberturaFim` restore usa B64 — gate e restore usam a mesma fonte (consistente)
+**Comportamento v78 — gate DOM has-foto (definitivo):**
+- Gate central: `_apfFotoOk(n)` = `img.classList.contains('has-foto')` — única fonte de verdade
+- `has-foto` SÓ é adicionado em `saveApfFoto → img.onload` (captura real)
+- `has-foto` SÓ é restaurado em `initAberturaFim` se B64 estiver no localStorage
+- `has-foto` é EXPLICITAMENTE removido em `initAberturaFim` se B64 ausente
+- Itens `apf-foto-N` não têm onclick — controlados exclusivamente por captura
+- `apfOpenCamera(n)`: bloqueado se `_apfFotoOk(n-1)` = false
+- `toggleApfChk`: bloqueado se foto da seção anterior não tem `has-foto`
+- `apfPracaPronta`: bloqueado se `_apfFotoOk(5)` = false
 - B64 key: `foqui_fin_aber_foto_YYYY-MM-DD` (day-scoped)
 - PATH key: `foqui_fin_aber_foto_url_YYYY-MM-DD` (day-scoped, usado só para upload/admin)
-- `_apfRecoverPendingUploads()`: chamada após auth — re-envia fotos com B64 mas sem path
 
 ---
 

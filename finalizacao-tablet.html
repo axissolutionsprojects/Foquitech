@@ -495,6 +495,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
     </div>
 
     <!-- Itens (bloqueados até preencher responsável) -->
+    <!-- REGRA: itens apf-foto-N não têm onclick — são auto-marcados pela captura da foto -->
     <div id="apf-items" class="apf-locked">
 
       <!-- SEÇÃO 1 -->
@@ -511,7 +512,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
       <div class="chk" id="apf-1-10" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Mussarela <b>60 e 85 ml</b></span></div>
       <div class="chk" id="apf-1-11" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Foqui grande</span></div>
       <div class="chk" id="apf-1-12" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Qualidade dos ingredientes — <b>aroma, aspecto e textura</b></span></div>
-      <div class="chk" id="apf-foto-1" onclick="toggleApfChk(this)">
+      <div class="chk" id="apf-foto-1">
         <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span>
         <div style="flex:1;min-width:0;">
           <span class="lbl">Foto tirada — GNS no Expositor</span>
@@ -536,7 +537,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
       <div class="chk" id="apf-2-6" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Tempero de tomate</span></div>
       <div class="chk" id="apf-2-7" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Manteiga em ponto pomada</span></div>
       <div class="chk" id="apf-2-8" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Pincel</span></div>
-      <div class="chk" id="apf-foto-2" onclick="toggleApfChk(this)">
+      <div class="chk" id="apf-foto-2">
         <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span>
         <div style="flex:1;min-width:0;">
           <span class="lbl">Foto tirada — Praça de Sanduíches</span>
@@ -564,7 +565,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
       <div class="chk" id="apf-3-9" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Máquina de milkshake</span></div>
       <div class="chk" id="apf-3-10" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Manteiga de canela em temperatura ambiente</span></div>
       <div class="chk" id="apf-3-11" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">1 espátula e 1 pincel vermelho</span></div>
-      <div class="chk" id="apf-foto-3" onclick="toggleApfChk(this)">
+      <div class="chk" id="apf-foto-3">
         <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span>
         <div style="flex:1;min-width:0;">
           <span class="lbl">Foto tirada — Saladas, Wraps e Sobremesas</span>
@@ -595,7 +596,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
       <div class="chk" id="apf-4-12" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Carimbos</span></div>
       <div class="chk" id="apf-4-13" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Molho extra para delivery</span></div>
       <div class="chk" id="apf-4-14" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Qualidade dos ingredientes — <b>aroma, aspecto e textura</b></span></div>
-      <div class="chk" id="apf-foto-4" onclick="toggleApfChk(this)">
+      <div class="chk" id="apf-foto-4">
         <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span>
         <div style="flex:1;min-width:0;">
           <span class="lbl">Foto tirada — Praça de Finalização</span>
@@ -623,7 +624,7 @@ html[data-vt-back] ::view-transition-new(vt-s4){animation:vt-il var(--vt-dur) va
       <div class="chk" id="apf-5-7" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Copo de milkshake</span></div>
       <div class="chk" id="apf-5-8" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Tampa de milkshake</span></div>
       <div class="chk" id="apf-5-9" onclick="toggleApfChk(this)"><span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span><span class="lbl">Canudo de milkshake</span></div>
-      <div class="chk" id="apf-foto-5" onclick="toggleApfChk(this)">
+      <div class="chk" id="apf-foto-5">
         <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="20 6 9 17 4 12"/></svg></span>
         <div style="flex:1;min-width:0;">
           <span class="lbl">Fotos das embalagens</span>
@@ -1422,30 +1423,32 @@ function initChk(){
 
 /* ===== ABERTURA PRAÇA DE FINALIZAÇÃO ===== */
 const _APF_KEY='foqui_fin_apf';
-
 function _apfLoad(){try{return JSON.parse(localStorage.getItem(_APF_KEY)||'{}');}catch(e){return {};}}
 function _apfSave(d){localStorage.setItem(_APF_KEY,JSON.stringify(d));}
 function _apfTodayISO(){const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
-function _apfFotoB64Key(){return 'foqui_fin_aber_foto_'+_apfTodayISO();}
-function _apfFotoPathKey(){return 'foqui_fin_aber_foto_url_'+_apfTodayISO();}
-function _apfFotoB64Load(){try{return JSON.parse(localStorage.getItem(_apfFotoB64Key())||'{}');}catch(e){return {};}}
-function _apfFotoB64Save(d){localStorage.setItem(_apfFotoB64Key(),JSON.stringify(d));}
-function _apfFotoPathLoad(){try{return JSON.parse(localStorage.getItem(_apfFotoPathKey())||'{}');}catch(e){return {};}}
-function _apfFotoPathSave(d){localStorage.setItem(_apfFotoPathKey(),JSON.stringify(d));}
-
 function _apfTodayStr(){const n=new Date();return String(n.getDate()).padStart(2,'0')+'/'+String(n.getMonth()+1).padStart(2,'0')+'/'+n.getFullYear();}
+function _apfB64Key(){return 'foqui_fin_aber_foto_'+_apfTodayISO();}
+function _apfPathKey(){return 'foqui_fin_aber_foto_url_'+_apfTodayISO();}
+function _apfB64Load(){try{return JSON.parse(localStorage.getItem(_apfB64Key())||'{}');}catch(e){return {};}}
+function _apfB64Save(d){localStorage.setItem(_apfB64Key(),JSON.stringify(d));}
+function _apfPathLoad(){try{return JSON.parse(localStorage.getItem(_apfPathKey())||'{}');}catch(e){return {};}}
+function _apfPathSave(d){localStorage.setItem(_apfPathKey(),JSON.stringify(d));}
+
+/* Gate central: foto existe no preview DOM? */
+function _apfFotoOk(n){
+  const img=document.getElementById('fprev-apf-foto-'+n);
+  return !!(img&&img.classList.contains('has-foto'));
+}
 
 function initAberturaFim(){
   let d=_apfLoad();
   const todayStr=_apfTodayStr();
-  // Novo dia: preserva só o nome do responsável, reseta tudo o mais
   if(d._sessionDate && d._sessionDate!==todayStr){
     const savedResp=d.resp||'';
     d={};
     if(savedResp) d.resp=savedResp;
     _apfSave(d);
   }
-  // Atualiza data sempre (nunca fica como —)
   const dataEl=document.getElementById('apf-data');
   if(dataEl) dataEl.textContent=todayStr;
   if(d.resp){
@@ -1453,7 +1456,6 @@ function initAberturaFim(){
     if(inp) inp.value=d.resp;
     const itemsEl=document.getElementById('apf-items');
     if(itemsEl) itemsEl.classList.remove('apf-locked');
-    // Se há nome mas não há inicio (sessão resetada ou nova), seta a hora agora
     if(!d.inicio){
       const now=new Date();
       d.inicio=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -1463,39 +1465,36 @@ function initAberturaFim(){
   }
   const inicioEl=document.getElementById('apf-inicio');
   if(inicioEl && d.inicio) inicioEl.textContent=d.inicio;
-  // Restaurar cache de fotos ANTES de restaurar estados dos itens
-  const fb=_apfFotoB64Load();
-  let _stateFixed=false;
-  document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
-    if(/^apf-foto-\d+$/.test(el.id)){
-      // Gate: B64 (captura hoje) — mesmo critério do toggleApfChk e do atendimento
-      if(d[el.id] && fb[el.id]){
-        el.classList.add('done');
-      } else {
-        el.classList.remove('done');
-        if(d[el.id]){delete d[el.id];_stateFixed=true;}
-      }
-    } else {
-      if(d[el.id]) el.classList.add('done'); else el.classList.remove('done');
-    }
-  });
-  if(_stateFixed) _apfSave(d);
-  if(d.liberada) document.getElementById('apf-liberada').textContent=d.liberada;
-  if(d.conferido){const ci=document.getElementById('apf-conferido');if(ci)ci.value=d.conferido;}
-  if(d.pendencias){const pa=document.getElementById('apf-pendencias');if(pa)pa.value=d.pendencias;}
-  // Restaurar previews: B64 presente → mostra; ausente → limpa (impede preview fantasma)
-  ['apf-foto-1','apf-foto-2','apf-foto-3','apf-foto-4','apf-foto-5'].forEach(iid=>{
+
+  /* Restaurar previews — B64 presente: mostra + has-foto; ausente: limpa tudo */
+  const fb=_apfB64Load();
+  [1,2,3,4,5].forEach(n=>{
+    const iid='apf-foto-'+n;
     const img=document.getElementById('fprev-'+iid);
     const st=document.getElementById('fstatus-'+iid);
+    const chk=document.getElementById(iid);
     if(fb[iid]){
       if(img){img.src=fb[iid];img.classList.add('has-foto');}
       if(st){st.textContent='✓';st.style.color='#8BE6B2';}
+      if(chk&&d[iid]) chk.classList.add('done'); else if(chk) chk.classList.remove('done');
     } else {
+      /* Sem B64 → foto não foi tirada hoje: limpa tudo */
       if(img){img.src='';img.classList.remove('has-foto');}
       if(st){st.textContent='';st.style.color='';}
+      if(chk){chk.classList.remove('done');delete d[iid];}
     }
   });
-  // Botão enviar: se já foi concluído hoje, mostrar estado concluído
+  _apfSave(d);
+
+  /* Restaurar itens normais (sem foto) */
+  document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
+    if(/^apf-foto-\d+$/.test(el.id)) return; // já tratado acima
+    if(d[el.id]) el.classList.add('done'); else el.classList.remove('done');
+  });
+
+  if(d.liberada) document.getElementById('apf-liberada').textContent=d.liberada;
+  if(d.conferido){const ci=document.getElementById('apf-conferido');if(ci)ci.value=d.conferido;}
+  if(d.pendencias){const pa=document.getElementById('apf-pendencias');if(pa)pa.value=d.pendencias;}
   if(d.concluido_at){
     const btn=document.getElementById('apf-btn-enviar');
     if(btn){btn.textContent='✓ Praça confirmada!';btn.style.background='rgba(126,207,178,.2)';btn.style.borderColor='#8BE6B2';btn.style.color='#8BE6B2';}
@@ -1523,39 +1522,32 @@ function apfRespInput(inp){
   _apfDebounceUpsert();
 }
 
-function _apfSectionReq(itemId){
-  if(itemId==='apf-pronta') return 'apf-foto-5';
-  const m=itemId.match(/^apf-(\d+)/);
-  if(!m) return null;
-  const sec=parseInt(m[1]);
-  return sec<=1?null:'apf-foto-'+(sec-1);
-}
-
+/* Câmera: só abre se a seção anterior já tem foto no preview */
 function apfOpenCamera(n){
-  if(n>1){
-    const fb=_apfFotoB64Load();
-    if(!fb['apf-foto-'+(n-1)]){
-      _apfToast('Tire a foto da seção '+(n-1)+' antes de continuar.','📷');
-      return;
-    }
+  if(n>1 && !_apfFotoOk(n-1)){
+    _apfToast('Tire a foto da seção '+(n-1)+' antes de continuar.','📷');
+    return;
   }
   document.getElementById('apf-finp-'+n).click();
 }
 
+/* Toggle itens normais: gate = foto da seção anterior no preview */
 function toggleApfChk(el){
   if(!el.id.startsWith('apf-')) return;
-  // apf-foto-N: controlado exclusivamente pela captura — nunca por click manual
-  if(/^apf-foto-\d+$/.test(el.id)){
-    _apfToast('Tire a foto para marcar esta etapa.','📷');
-    return;
-  }
+  if(/^apf-foto-\d+$/.test(el.id)) return; // foto items: auto-only, sem click manual
   const d=_apfLoad();
   if(!d.resp) return;
-  // Gate de seção: B64 da foto anterior deve existir
   if(!el.classList.contains('done')){
-    const req=_apfSectionReq(el.id);
-    if(req && !_apfFotoB64Load()[req]){
-      _apfToast('Tire a foto desta seção antes de continuar.','📷');
+    const m=el.id.match(/^apf-(\d+)/);
+    if(m){
+      const sec=parseInt(m[1]);
+      if(sec>=2 && !_apfFotoOk(sec-1)){
+        _apfToast('📷 Tire a foto da seção '+(sec-1)+' antes de continuar.','');
+        return;
+      }
+    }
+    if(el.id==='apf-pronta' && !_apfFotoOk(5)){
+      _apfToast('Tire a foto da seção 5 antes de continuar.','📷');
       return;
     }
   }
@@ -1581,10 +1573,9 @@ function updateAberturaProgress(){
   let done=0;
   all.forEach(el=>{if(el.classList.contains('done'))done++;});
   const total=all.length;
-  const pct=total>0?Math.round(done/total*100):0;
   const fill=document.getElementById('apf-fill');
   const cnt=document.getElementById('apf-cnt');
-  if(fill) fill.style.width=pct+'%';
+  if(fill) fill.style.width=(total?Math.round(done/total*100):0)+'%';
   if(cnt) cnt.textContent=done+' / '+total;
 }
 
@@ -1598,28 +1589,23 @@ async function upsertAberturaFim(concluindo){
   if(!window._supabase||!window._session) return;
   const uid=window._session.user.id;
   const now=new Date();
-  const dateStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const dateStr=_apfTodayISO();
   const d=_apfLoad();
   const itens={};
   document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]').forEach(el=>{
     if(el.classList.contains('done')) itens[el.id]=1;
   });
-  const fotoPaths=_apfFotoPathLoad();
+  const fotoPaths=_apfPathLoad();
   const fotosPayload={...fotoPaths,_meta:{
-    pendencias:d.pendencias||'',
-    conferido:d.conferido||'',
-    inicio:d.inicio||'',
-    liberada:d.liberada||''
+    pendencias:d.pendencias||'',conferido:d.conferido||'',inicio:d.inicio||'',liberada:d.liberada||''
   }};
   const all=document.querySelectorAll('#chk-pane-abertura .chk[id^="apf-"]:not(#apf-pronta)');
   const done=Array.from(all).filter(el=>el.classList.contains('done')).length;
-  const progresso=all.length?Math.round(done/all.length*100):0;
   const payload={
     user_id:uid,data:dateStr,tab:'fin_aber',
     responsavel:d.resp||'—',
-    itens_concluidos:itens,
-    fotos:fotosPayload,
-    progresso,
+    itens_concluidos:itens,fotos:fotosPayload,
+    progresso:all.length?Math.round(done/all.length*100):0,
     concluido_at:concluindo?now.toISOString():(d.concluido_at||null)
   };
   try{
@@ -1631,16 +1617,17 @@ async function upsertAberturaFim(concluindo){
 }
 
 function _b64toBlob(b64,type='image/jpeg'){
-  const bin=atob(b64.split(',')[1]);
-  const arr=new Uint8Array(bin.length);
+  const bin=atob(b64.split(',')[1]);const arr=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   return new Blob([arr],{type});
 }
+
+/* saveApfFoto: captura → B64 → preview + has-foto → auto-mark done → upload */
 function saveApfFoto(inp,iid,nomeLabel){
   const file=inp.files[0];if(!file)return;
   inp.value='';
   const st=document.getElementById('fstatus-'+iid);
-  if(st){st.textContent='↻';st.style.color='var(--color-warning,#F3C65E)';}
+  if(st){st.textContent='↻';st.style.color='#F3C65E';}
   const reader=new FileReader();
   reader.onerror=()=>{if(st){st.textContent='⚠ erro';st.style.color='#F28EAA';}};
   reader.onload=e=>{
@@ -1651,68 +1638,66 @@ function saveApfFoto(inp,iid,nomeLabel){
       if(w>900){h=Math.round(h*900/w);w=900;}if(h>675){w=Math.round(w*675/h);h=675;}
       cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
       const b64=cv.toDataURL('image/jpeg',.78);
-      const fd=_apfFotoB64Load();fd[iid]=b64;_apfFotoB64Save(fd);
+      /* 1. Salva B64 */
+      const fb=_apfB64Load();fb[iid]=b64;_apfB64Save(fb);
+      /* 2. Preview + has-foto (gate DOM) */
       const prev=document.getElementById('fprev-'+iid);
       if(prev){prev.src=b64;prev.classList.add('has-foto');}
-      // Auto-marcar done na captura — a marcação NÃO depende do upload
+      /* 3. Auto-mark done — única fonte de marcação do item */
       const chkEl=document.getElementById(iid);
-      if(chkEl&&!chkEl.classList.contains('done')){
+      if(chkEl){
         chkEl.classList.add('done');
         const ds=_apfLoad();ds[iid]=true;_apfSave(ds);
-        updateAberturaProgress();_apfDebounceUpsert();
       }
-      uploadApfFoto(iid,b64,nomeLabel);
+      updateAberturaProgress();_apfDebounceUpsert();
+      /* 4. Upload em background */
+      _apfUpload(iid,b64,nomeLabel,st);
     };img.src=e.target.result;
   };reader.readAsDataURL(file);
 }
 
-async function uploadApfFoto(iid,b64,nomeLabel){
+async function _apfUpload(iid,b64,nomeLabel,st){
   if(!window._supabase||!window._session) return;
-  const st=document.getElementById('fstatus-'+iid);
   if(st){st.textContent='↻';st.style.color='#F3C65E';st.onclick=null;}
   try{
     const blob=_b64toBlob(b64);
     const dateStr=_apfTodayISO();
     const now=new Date();
     const hms=String(now.getHours()).padStart(2,'0')+'-'+String(now.getMinutes()).padStart(2,'0')+'-'+String(now.getSeconds()).padStart(2,'0');
-    const nomeSlug=(nomeLabel||iid).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
+    const slug=(nomeLabel||iid).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');
     const uid=window._session.user.id;
-    const path=`${uid}/${dateStr}/fin_aber/${hms}_(${nomeSlug}).jpg`;
-    const{error:stErr}=await window._supabase.storage.from('atendimento').upload(path,blob,{contentType:'image/jpeg',upsert:true});
-    if(stErr) throw stErr;
-    const pd=_apfFotoPathLoad();pd[iid]=path;_apfFotoPathSave(pd);
-    const{error:dbErr}=await window._supabase.from('atendimento_fotos').upsert(
+    const path=`${uid}/${dateStr}/fin_aber/${hms}_(${slug}).jpg`;
+    const{error:e1}=await window._supabase.storage.from('atendimento').upload(path,blob,{contentType:'image/jpeg',upsert:true});
+    if(e1) throw e1;
+    const pd=_apfPathLoad();pd[iid]=path;_apfPathSave(pd);
+    const{error:e2}=await window._supabase.from('atendimento_fotos').upsert(
       {user_id:uid,data:dateStr,tab:'fin_aber',item_id:iid,foto_url:path,updated_at:new Date().toISOString()},
       {onConflict:'user_id,data,tab,item_id'}
     );
-    if(dbErr) throw dbErr;
+    if(e2) throw e2;
     if(st){st.textContent='✓';st.style.color='#8BE6B2';st.onclick=null;}
-    // Auto-marcar item como done ao enviar foto com sucesso
-    const chkEl=document.getElementById(iid);
-    if(chkEl&&!chkEl.classList.contains('done')){
-      chkEl.classList.add('done');
-      const d=_apfLoad();d[iid]=true;_apfSave(d);
-    }
     upsertAberturaFim(false);
   }catch(err){
-    console.warn('uploadApfFoto:',err);
+    console.warn('_apfUpload:',err);
     if(st){st.textContent='⚠ tentar de novo';st.style.color='#F28EAA';st.style.cursor='pointer';
-      st.onclick=()=>{st.onclick=null;const b64c=_apfFotoB64Load()[iid];if(b64c)uploadApfFoto(iid,b64c,nomeLabel);};}
+      st.onclick=()=>{st.onclick=null;const b=_apfB64Load()[iid];if(b)_apfUpload(iid,b,nomeLabel,st);};}
   }
 }
 
 const _APF_FOTO_NOMES={'apf-foto-1':'GNS no Expositor','apf-foto-2':'Praca de Sanduiches','apf-foto-3':'Saladas Wraps Sobremesas','apf-foto-4':'Praca de Finalizacao','apf-foto-5':'Reposicao de Embalagens'};
 function _apfRecoverPendingUploads(){
   if(!window._supabase||!window._session) return;
-  const fb=_apfFotoB64Load();
-  const fp=_apfFotoPathLoad();
+  const fb=_apfB64Load(),fp=_apfPathLoad();
   Object.keys(_APF_FOTO_NOMES).forEach(iid=>{
-    if(fb[iid]&&!fp[iid]) uploadApfFoto(iid,fb[iid],_APF_FOTO_NOMES[iid]);
+    if(fb[iid]&&!fp[iid]){
+      const st=document.getElementById('fstatus-'+iid);
+      _apfUpload(iid,fb[iid],_APF_FOTO_NOMES[iid],st);
+    }
   });
 }
 
 function viewApfFoto(iid){
-  const b64=_apfFotoB64Load()[iid];if(!b64)return;
+  const b64=_apfB64Load()[iid];if(!b64)return;
   const ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:900;display:flex;align-items:center;justify-content:center;';
   ov.innerHTML=`<img src="${b64}" style="max-width:94vw;max-height:90vh;border-radius:12px;object-fit:contain;">`;
@@ -1722,8 +1707,7 @@ function viewApfFoto(iid){
 function apfPracaPronta(el){
   const d=_apfLoad();
   if(!d.resp) return;
-  const fb=_apfFotoB64Load();
-  if(!fb['apf-foto-5']){_apfToast('Tire a foto da seção 5 antes de continuar.','📷');return;}
+  if(!_apfFotoOk(5)){_apfToast('Tire a foto da seção 5 antes de continuar.','📷');return;}
   el.classList.toggle('done');
   const pronta=el.classList.contains('done');
   d['apf-pronta']=pronta;
